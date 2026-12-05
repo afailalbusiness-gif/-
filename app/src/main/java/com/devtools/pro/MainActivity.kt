@@ -108,13 +108,7 @@ class MainActivity : AppCompatActivity() {
 
         requestNotificationPermissionIfNeeded()
         MediaHelper.ensureChannels(this)
-        try {
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !pm.isIgnoringBatteryOptimizations(packageName)) {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + packageName)))
-            }
-            BackgroundExecutionService.start(this, "Devtools Pro Running", "Active timers & audio keep running")
-        } catch (_: Exception) {}
+        
         
         
 
@@ -380,7 +374,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        webView.resumeTimers()
+        
     }
 
     override fun onResume() {
@@ -609,8 +603,8 @@ class MainActivity : AppCompatActivity() {
     inner class JsBridge {
         @JavascriptInterface
         fun getCapabilities(): String = JSONObject()
-            .put("localNotifications", true)
-            .put("persistentBackground", true)
+            .put("localNotifications", false)
+            .put("persistentBackground", false)
             .put("activationLock", false)
             .put("supportButton", false)
             .put("checkoutButton", false)
@@ -647,29 +641,16 @@ class MainActivity : AppCompatActivity() {
             emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
         }
 
-        @JavascriptInterface
-        fun showNotification(id: Int, title: String, message: String, bigText: String?) {
-            LocalNotificationHelper.showNotification(this@MainActivity, id, title, message, bigText)
-        }
-
-        @JavascriptInterface
-        fun scheduleNotification(id: Int, title: String, message: String, delaySeconds: Long) {
-            LocalNotificationHelper.scheduleNotification(this@MainActivity, id, title, message, delaySeconds)
-        }
-
-        @JavascriptInterface
-        fun cancelNotification(id: Int) {
-            LocalNotificationHelper.cancelNotification(this@MainActivity, id)
-        }
+        
 
         @JavascriptInterface
         fun startBackgroundMode(title: String?, text: String?) {
-            BackgroundExecutionService.start(this@MainActivity, title, text)
+            
         }
 
         @JavascriptInterface
         fun stopBackgroundMode() {
-            BackgroundExecutionService.stop(this@MainActivity)
+            
         }
 
         @JavascriptInterface
