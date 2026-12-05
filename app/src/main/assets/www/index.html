@@ -1,1 +1,127 @@
-<!doctype html><html><body style="background:#070b14;color:#fff;font-family:sans-serif;padding:24px;text-align:center"><h2>Vite / React Source Included</h2><p>Run npm install && npm run build inside web_src/ and copy dist/ here, or build via Cloud CI.</p></body></html>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevTools Pro</title>
+<style>
+:root{--bg:#07090e;--hd:#0b0f19;--c:#0e131f;--i:#07090e;--b:#1e293b;--t:#f1f5f9;--m:#94a3b8;--ok:#34d399;--bs:#1e293b;--bst:#fff}
+body.light{--bg:#f1f5f9;--hd:#fff;--c:#fff;--i:#f8fafc;--b:#cbd5e1;--t:#0f172a;--m:#475569;--ok:#059669;--bs:#e2e8f0;--bst:#0f172a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:24px}
+header{padding:10px 14px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;background:var(--hd);position:relative}
+.hr{display:flex;gap:6px;align-items:center}
+.thm,.lbtn{background:var(--c);color:#06b6d4;border:1px solid var(--b);border-radius:8px;height:29px;padding:0 9px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
+.lmenu{position:absolute;top:46px;inset-inline-end:14px;background:var(--c);border:1px solid var(--b);border-radius:11px;padding:5px;display:none;flex-direction:column;gap:3px;min-width:130px;box-shadow:0 12px 28px rgba(0,0,0,.45);z-index:50}
+.lmenu.on{display:flex}
+.lopt{padding:7px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;color:var(--t);background:transparent;border:none;text-align:start}
+.lopt.act{background:rgba(6,182,212,.16);color:#06b6d4}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px 12px;border-bottom:1px solid var(--b)}
+.tab{padding:7px 4px;border-radius:8px;background:var(--c);color:var(--m);border:1px solid var(--b);font-size:11px;font-weight:700;cursor:pointer}
+.tab:last-child{grid-column:span 2}.tab.active{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border:none}
+main{padding:11px 12px;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:9px}
+.p{display:none;flex-direction:column;gap:9px}.p.active{display:flex}
+.c{background:var(--c);border:1px solid var(--b);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:7px}
+label{font-size:10px;font-weight:700;color:var(--m);text-transform:uppercase}
+textarea,input[type=text],input[type=password]{width:100%;background:var(--i);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;direction:ltr}
+.r{display:flex;gap:6px;align-items:center}.b{flex:1;height:34px;border-radius:8px;border:none;font-weight:700;font-size:11.5px;cursor:pointer;background:var(--bs);color:var(--bst)}
+.bp{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff}
+.bd{background:rgba(239,68,68,.2)!important;color:#f87171!important;border:1px solid rgba(239,68,68,.45)!important}
+.o{background:var(--i);border:1px solid var(--b);border-inline-start:3px solid #06b6d4;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--ok);min-height:34px;direction:ltr}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.st div{background:var(--i);border:1px solid var(--b);border-radius:8px;padding:5px}.st b{display:block;color:#06b6d4;font-size:13px}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--i);border:1px solid var(--b);padding:5px 8px;border-radius:7px;font-size:11px;font-family:monospace}
+.hi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;flex:1}
+.hb{background:rgba(6,182,212,.15);color:#06b6d4;border:1px solid rgba(6,182,212,.3);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;flex-shrink:0}
+.tag{background:rgba(99,102,241,.2);color:#818cf8;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:800;margin-inline-start:5px}
+.cbox{display:flex;align-items:center;gap:8px;background:var(--i);border:1px solid var(--b);border-radius:9px;padding:6px 9px;cursor:pointer}
+.cdot{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.2);flex-shrink:0}
+.cbox input{border:none;padding:2px;background:transparent;font-weight:700}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.sw{height:24px;border-radius:6px;cursor:pointer;border:1px solid rgba(255,255,255,.15)}
+.cpv{height:32px;border-radius:8px;display:grid;place-items:center;font-family:monospace;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;padding:16px;z-index:60;backdrop-filter:blur(4px)}
+.mdl.on{display:grid}
+.mbox{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+.sld{display:flex;align-items:center;gap:8px;font-size:11px;font-family:monospace}.sld input{flex:1;accent-color:#06b6d4}
+#tst{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#22d3ee;border:1px solid 
+#06b6d4;padding:5px 13px;border-radius:99px;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:70}#tst.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <b>&lt;/&gt; DevTools Pro</b>
+  <div class="hr">
+    <button class="thm" id="tb" onclick="cycT()"></button>
+    <button class="lbtn" id="lb" onclick="tglL()">EN &#9662;</button>
+  </div>
+  <div class="lmenu" id="lm">
+    <button class="lopt act" onclick="setL(0)"><span>English</span><span>EN</span></button>
+    <button class="lopt" onclick="setL(1)"><span>العربية</span><span>AR</span></button>
+    <button class="lopt" onclick="setL(2)"><span>Francais</span><span>FR</span></button>
+    <button class="lopt" onclick="setL(3)"><span>Espanol</span><span>ES</span></button>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-t="0">{ } JSON</button><button class="tab" data-t="1">Base64</button><button class="tab" data-t="2">JWT</button><button class="tab" data-t="3">SHA-256</button>
+  <button class="tab" data-t="4" id="t4">UUID/Pass</button><button class="tab" data-t="5">Regex</button><button class="tab" data-t="6" id="t6">Colors</button>
+</nav>
+<main>
+  <div class="p active" id="p0"><div class="c"><label id="l0">JSON Formatter</label><textarea id="ji" rows="3" oninput="st(this.value)">{"app":"DevTools Pro","tools":7}</textarea><div class="r"><button class="b bp" id="b0a" onclick="fj(2)">Format</button><button class="b" id="b0b" onclick="fj(0)">Minify</button><button class="b cpb" onclick="cp($('ji').value)">Copy</button></div><div id="js" class="o">Ready</div></div></div>
+  <div class="p" id="p1"><div class="c"><label id="l1">Base64 & URL</label><textarea id="ei" rows="3" oninput="st(this.value)">DevTools</textarea><div class="r"><button class="b bp" onclick="ec(1)">B64+</button><button class="b" onclick="ec(2)">B64-</button><button class="b" onclick="ec(3)">URL+</button><button class="b" onclick="ec(4)">URL-</button></div><div id="eo" class="o"></div><button class="b cpb" onclick="cp($('eo').textContent)">Copy</button></div></div>
+  <div class="p" id="p2"><div class="c"><label id="l2">JWT Decoder</label><textarea id="ti" rows="3" oninput="st(this.value)">eyJhbGciOiJIUzI1NiJ9.eyJhcHAiOiJEZXZUb29scyJ9.sig</textarea><button class="b bp" id="b2a" onclick="jw()">Decode</button><div id="to" class="o"></div><button class="b cpb" onclick="cp($('to').textContent)">Copy</button></div></div>
+  <div class="p" id="p3"><div class="c"><label id="l3">SHA-256</label><textarea id="hi" rows="3" oninput="hs(1)">DevTools Pro</textarea><div id="ho" class="o"></div><button class="b cpb" onclick="cp($('ho').textContent)">Copy</button></div></div>
+  <div class="p" id="p4"><div class="c"><label id="l4">UUID & Pass</label><div id="uo" class="o"></div><div class="r"><button class="b bp" id="b4a" onclick="gu(1)">UUID</button><button class="b cpb" onclick="cp($('uo').textContent)">Copy</button></div><div id="po" class="o"></div><div class="r"><button class="b bp" id="b4b" onclick="gp(1)">Pass</button><button class="b cpb" onclick="cp($('po').textContent)">Copy</button></div></div></div>
+  <div class="p" id="p5"><div class="c"><label id="l5">Regex</label><input type="text" id="rp" value="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}" oninput="rr(1)"><textarea id="rt" rows="3" oninput="rr(1)">dev@studio.io</textarea><div id="ro" class="o"></div></div></div>
+  <div class="p" id="p6"><div class="c"><label id="l6">Color Studio</label><div class="cbox" onclick="opC()"><div class="cdot" id="cdot" style="background:#6366f1"></div><input type="text" id="cx" value="#6366f1" maxlength="7" onclick="event.stopPropagation()" oninput="sc(this.value,1)"></div><div class="sws"><div class="sw" style="background:#6366f1" onclick="sc('#6366f1',1)"></div><div class="sw" style="background:#06b6d4" onclick="sc('#06b6d4',1)"></div><div class="sw" style="background:#10b981" onclick="sc('#10b981',1)"></div><div class="sw" style="background:#f59e0b" onclick="sc('#f59e0b',1)"></div><div class="sw" style="background:#ef4444" onclick="sc('#ef4444',1)"></div><div class="sw" style="background:#ec4899" onclick="sc('#ec4899',1)"></div></div><div id="cpv" class="cpv" style="background:#6366f1">#6366F1</div><div id="co" class="o">rgb(99, 102, 241)</div><div class="r"><button class="b bp" onclick="cp($('cx').value)">HEX</button><button class="b" onclick="cp($('co').textContent)">RGB</button></div></div></div>
+  <div class="c"><label id="li">Inspector</label><div class="st"><div><b id="s1">0</b><span style="font-size:9px">CHARS</span></div><div><b id="s2">0</b><span style="font-size:9px">WORDS</span></div><div><b id="s3">0 B</b><span style="font-size:9px">BYTES</span></div></div></div>
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div><label id="lh">History</label><span class="tag" id="htg">JSON</span></div><div style="display:flex;gap:5px"><button class="hb" id="pinb" onclick="togPin()"></button><button class="hb" id="clr" onclick="reqDel(-1)">Clear</button></div></div><div id="hl" style="display:flex;flex-direction:column;gap:4px;color:var(--m);font-size:11px"></div></div>
+</main>
+<div class="mdl" id="cmdl" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox"><label id="clbl">Custom Color</label><div id="mpv" class="cpv" style="background:#6366f1">#6366F1</div><div class="sld"><span>R</span><input type="range" id="sr" min="0" max="255" value="99" oninput="slC()"><b id="vr">99</b></div><div class="sld"><span>G</span><input type="range" id="sg" min="0" max="255" value="102" oninput="slC()"><b id="vg">102</b></div><div class="sld"><span>B</span><input type="range" id="sb" min="0" max="255" value="241" oninput="slC()"><b id="vb">241</b></div><div class="r"><button class="b" id="ccn" onclick="$('cmdl').classList.remove('on')">Cancel</button><button class="b bp" id="cok" onclick="apC()">Apply</button></div></div></div>
+<div class="mdl" id="pmdl" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox"><label id="plbl">Clipboard PIN</label><input type="password" id="pinp" maxlength="6" placeholder="****"><div class="r"><button class="b" id="pcn" onclick="$('pmdl').classList.remove('on')">Cancel</button><button class="b bd" id="prm" style="display:none" onclick="rmP()">Remove</button><button class="b bp" id="pok" onclick="svP()">Save</button></div></div></div>
+<div id="tst">Copied!</div>
+<script>
+const $=i=>document.getElementById(i);let cur=0,tab="0",tm=localStorage.getItem("dt_t")||"auto",pin=localStorage.getItem("dt_p")||"",unlk=!pin,pAct="set",pIdx=-1,delId=null,delT,H={};
+try{H=JSON.parse(localStorage.getItem("dt_h")||"{}")}catch(e){}
+const TN=["JSON","Base64","JWT","SHA-256","UUID","Regex","Colors"],CD=["EN","AR","FR","ES"],mq=window.matchMedia("(prefers-color-scheme: light)");
+const L=[
+["ltr","UUID/Pass","Colors","JSON Formatter","Base64 & URL","JWT Decoder","SHA-256","UUID & Pass","Regex","Color Studio","Inspector","History","Format","Minify","Decode","UUID","Pass","Copy","Clear","Confirm?","Empty","Copied!","Auto","Dark","Light","Set PIN","Unlock","Protected - Enter PIN","Cancel","Apply","Save","Remove PIN","Custom Color","Enter PIN","Wrong PIN"],
+["rtl","UUID/مرور","الألوان","منسق JSON","Base64 وروابط","فك JWT","SHA-256","UUID وكلمة مرور","Regex","استوديو الألوان","الفاحص","سجل الحافظة","تنسيق","ضغط","فك","UUID","مرور","نسخ","حذف الكل","تأكيد؟","لا يوجد سجل","تم النسخ!","تلقائي","ليلي","نهاري","قفل بكود","فتح القفل","السجل محمي - أدخل الكود","إلغاء","تعيين","حفظ","إزالة الكود السري","منتقي الألوان","أدخل الرقم السري","الرقم السري خطأ"],
+["ltr","UUID/Passe","Couleurs","JSON","Base64","JWT","SHA-256","UUID/Passe","Regex","Couleurs","Inspecteur","Historique","Formater","Minifier","Decoder","UUID","Passe","Copier","Effacer","Confirmer?","Vide","Copie!","Auto","Sombre","Clair","Code PIN","Deverrouiller","Protege - Entrer PIN","Annuler","Appliquer","Enregistrer","Supprimer PIN","Couleur","Entrer PIN","PIN incorrect"],
+["ltr","UUID/Clave","Colores","JSON","Base64","JWT","SHA-256","UUID/Clave","Regex","Colores","Inspector","Historial","Formatear","Minificar","Decodificar","UUID","Clave","Copiar","Borrar","Confirmar?","Vacio","Copiado!","Auto","Oscuro","Claro","Codigo PIN","Desbloquear","Protegido - Ingresar PIN","Cancelar","Aplicar","Guardar","Quitar PIN","Color","Ingresar PIN","PIN incorrecto"]
+];
+const appT=()=>{document.body.classList.toggle("light",tm==="light"||(tm==="auto"&&mq.matches));const idx=tm==="auto"?22:tm==="dark"?23:24;const ico=tm==="auto"?"\u25D0 ":tm==="dark"?"\u263E ":"\u2600 ";$("tb").textContent=ico+L[cur][idx]};
+const cycT=()=>{tm=tm==="auto"?"dark":tm==="dark"?"light":"auto";localStorage.setItem("dt_t",tm);appT()};
+mq.addEventListener("change",()=>{if(tm==="auto")appT()});
+const tglL=()=>$("lm").classList.toggle("on");
+const setL=n=>{cur=+n;const d=L[cur];document.documentElement.dir=d[0];$("lb").innerHTML=CD[cur]+" &#9662;";$("lm").classList.remove("on");document.querySelectorAll(".lopt").forEach((b,i)=>b.classList.toggle("act",i===cur));const ids=["t4","t6","l0","l1","l2","l3","l4","l5","l6","li","lh","b0a","b0b","b2a","b4a","b4b"];ids.forEach((k,i)=>$(k).textContent=d[i+1]);document.querySelectorAll(".cpb").forEach(b=>b.textContent=d[17]);$("clr").textContent=d[18];$("ccn").textContent=d[28];$("cok").textContent=d[29];$("pcn").textContent=d[28];$("pok").textContent=d[30];$("prm").textContent=d[31];$("clbl").textContent=d[32];appT();rh()};
+const msg=t=>{const e=$("tst");e.textContent=t||L[cur][21];e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1200)};
+const st=v=>{$("s1").textContent=v.length;$("s2").textContent=v.trim()?v.trim().split(/\s+/).length:0;$("s3").textContent=new TextEncoder().encode(v).length+" B"};
+const rawCp=x=>{if(navigator.clipboard)navigator.clipboard.writeText(x).catch(()=>{});else{const t=document.createElement("textarea");t.value=x;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}};
+const svH=()=>{try{localStorage.setItem("dt_h",JSON.stringify(H))}catch(e){}};
+const addH=x=>{if(!x||x==="Ready"||x==="No match"||x.startsWith("Error")||x.startsWith("Invalid"))return;const a=H[tab]||[];H[tab]=[x,...a.filter(y=>y!==x)].slice(0,10);svH();rh()};
+const togPin=()=>{if(!pin){opP("set")}else if(unlk){unlk=false;rh()}else{opP("unlock")}};
+const opP=(act,idx=-1)=>{pAct=act;pIdx=idx;$("pinp").value="";$("plbl").textContent=act==="set"?L[cur][25]:L[cur][33];$("prm").style.display=pin?"block":"none";$("pmdl").classList.add("on");setTimeout(()=>$("pinp").focus(),50)};
+const svP=()=>{const v=$("pinp").value.trim();if(!v)return;if(pAct==="set"){pin=v;localStorage.setItem("dt_p",pin);unlk=false;msg()}else if(v===pin){if(pAct==="unlock")unlk=true;else if(pAct==="del")execDel(pIdx);else if(pAct==="rem"){pin="";localStorage.removeItem("dt_p");unlk=true}msg()}else{msg(L[cur][34]);return}$("pmdl").classList.remove("on");rh()};
+const rmP=()=>{if(!pin)return;if(!unlk){pAct="rem";$("pinp").value="";$("plbl").textContent=L[cur][33];$("prm").style.display="none";return}pin="";localStorage.removeItem("dt_p");unlk=true;$("pmdl").classList.remove("on");rh()};
+const reqDel=idx=>{if(pin){opP("del",idx);return}armDel(idx)};
+const armDel=idx=>{if(delId!==idx){delId=idx;rh();clearTimeout(delT);delT=setTimeout(()=>{delId=null;rh()},3000)}else{execDel(idx)}};
+const execDel=idx=>{delId=null;clearTimeout(delT);if(idx===-1)H[tab]=[];else H[tab].splice(idx,1);svH();rh()};
+const rh=()=>{const d=L[cur];$("pinb").textContent=pin?(unlk?"\uD83D\uDD13 "+d[27].split(" ")[0]:"\uD83D\uDD12 "+d[26]):"\uD83D\uDD11 "+d[25];$("htg").textContent=TN[+tab];const cb=$("clr");cb.textContent=delId===-1?d[19]:d[18];cb.classList.toggle("bd",delId===-1);const a=H[tab]||[],b=$("hl");b.innerHTML="";if(pin&&!unlk){const bt=document.createElement("button");bt.className="b bp";bt.textContent="\uD83D\uDD12 "+d[27];bt.onclick=()=>opP("unlock");b.appendChild(bt);return}if(!a.length){b.textContent=d[20];return}a.forEach((v,i)=>{const r=document.createElement("div");r.className="hi";const s=document.createElement("span");s.textContent=v.slice(0,26);const b1=document.createElement("button");b1.className="hb";b1.textContent=d[17];b1.onclick=()=>{rawCp(v);msg()};const b2=document.createElement("button");b2.className="hb"+(delId===i?" bd":"");b2.textContent=delId===i?d[19]:"\u2715";b2.onclick=()=>reqDel(i);r.append(s,b1,b2);b.appendChild(r)})};
+const cp=x=>{if(!x||x==="Ready"||x==="No match"||x.startsWith("Error")||x.startsWith("Invalid"))return;rawCp(x);addH(x);msg()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.p").forEach(x=>x.classList.remove("active"));b.classList.add("active");tab=b.dataset.t;$("p"+tab).classList.add("active");delId=null;rh()});
+const fj=s=>{try{const r=JSON.stringify(JSON.parse($("ji").value),null,s);$("ji").value=r;$("js").textContent="Valid JSON";st(r);addH(r)}catch(e){$("js").textContent="Error: "+e.message}};
+const ec=m=>{const v=$("ei").value;try{const r=m==1?btoa(unescape(encodeURIComponent(v))):m==2?decodeURIComponent(escape(atob(v.trim()))):m==3?encodeURIComponent(v):decodeURIComponent(v);$("eo").textContent=r;st(r);addH(r)}catch(e){$("eo").textContent="Error"}};
+const jw=()=>{const p=$("ti").value.trim().split(".");try{const d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));const r=JSON.stringify({header:d(p[0]),payload:d(p[1])},null,2);$("to").textContent=r;st(r);addH(r)}catch(e){$("to").textContent="Invalid JWT"}};
+let ht,rtT;
+const hs=async(sv)=>{const v=$("hi").value;st(v);const d=new TextEncoder().encode(v);const r=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",d))).map(b=>b.toString(16).padStart(2,"0")).join("");$("ho").textContent=r;if(sv){clearTimeout(ht);ht=setTimeout(()=>addH(r),400)}};
+const gu=sv=>{const r=crypto.randomUUID?crypto.randomUUID():Date.now()+"";$("uo").textContent=r;st(r);if(sv)addH(r)};
+const gp=sv=>{const r=Array.from(crypto.getRandomValues(new Uint32Array(16)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$"[x%61]).join("");$("po").textContent=r;st(r);if(sv)addH(r)};
+const rr=sv=>{try{const t=$("rt").value;st(t);const m=(t.match(new RegExp($("rp").value,"gi"))||[]).join(", ");$("ro").textContent=m||"No match";if(sv&&m){clearTimeout(rtT);rtT=setTimeout(()=>addH(m),400)}}catch(e){$("ro").textContent="Error: "+e.message}};
+const sc=(v,sv)=>{if(/^#[0-9A-Fa-f]{6}$/.test(v)){$("cx").value=v;$("cdot").style.background=$("cpv").style.background=v;$("cpv").textContent=v.toUpperCase();const n=parseInt(v.slice(1),16);const r="rgb("+((n>>16)&255)+", "+((n>>8)&255)+", "+(n&255)+")";$("co").textContent=r;st(r);if(sv)addH(v.toUpperCase()+" | "+r)}};
+const opC=()=>{const n=parseInt($("cx").value.slice(1),16);$("sr").value=(n>>16)&255;$("sg").value=(n>>8)&255;$("sb").value=n&255;slC();$("cmdl").classList.add("on")};
+const slC=()=>{const r=+$("sr").value,g=+$("sg").value,b=+$("sb").value;$("vr").textContent=r;$("vg").textContent=g;$("vb").textContent=b;const hx="#"+[r,g,b].map(x=>x.toString(16).padStart(2,"0")).join("");$("mpv").style.background=hx;$("mpv").textContent=hx.toUpperCase()};
+const apC=()=>{sc($("mpv").textContent,1);$("cmdl").classList.remove("on")};
+setL(0);gu(1);gp(1);rr(1);hs(1);st($("ji").value);
+</script>
+</body>
+</html>

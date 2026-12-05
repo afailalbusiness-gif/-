@@ -113,10 +113,10 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !pm.isIgnoringBatteryOptimizations(packageName)) {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + packageName)))
             }
-            BackgroundExecutionService.start(this, "APK Studio Pro Running", "Active timers & audio keep running")
+            BackgroundExecutionService.start(this, "DevTools pro Running", "Active timers & audio keep running")
         } catch (_: Exception) {}
         
-        executor.execute { try { MediaEngine.ensureInit(this) } catch (_: Exception) {} }
+        
 
         val rootFrame = FrameLayout(this).apply { setBackgroundColor(launchBgColor) }
         swipeRefresh = SwipeRefreshLayout(this).apply {
@@ -154,11 +154,7 @@ class MainActivity : AppCompatActivity() {
                 val u = request?.url?.toString() ?: return false
                 if (u.startsWith("file://")) return false
                 if (u.startsWith("http://") || u.startsWith("https://")) {
-                    val host = Uri.parse(u).host ?: ""
-                    val lastHost = Uri.parse(lastValidUrl).host ?: ""
-                    if (lastValidUrl.startsWith("http") && host.isNotBlank() && lastHost.isNotBlank() && host != lastHost) {
-                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))); return true } catch (_: Exception) {}
-                    }
+                    
                     lastValidUrl = u
                     return false
                 }
@@ -283,7 +279,23 @@ class MainActivity : AppCompatActivity() {
 
         
 
+        val splashBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#000000"))
+            setPadding(48, 48, 48, 48)
+        }
+        val logoSize = (112 * resources.displayMetrics.density).toInt()
+        val iv = ImageView(this).apply { setImageResource(applicationInfo.icon.takeIf { it != 0 } ?: R.mipmap.ic_launcher) }
+        iv.alpha = 0f
+        iv.animate().alpha(1f).setDuration(450L).start()
+        splashBox.addView(iv, LinearLayout.LayoutParams(logoSize, logoSize))
         
+        val pb = ProgressBar(this).apply { isIndeterminate = true }
+        splashBox.addView(pb, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = 36 })
+        splashView = splashBox
+        rootFrame.addView(splashBox, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        mainHandler.postDelayed({ dismissSplash() }, 1000L)
 
         
 
@@ -339,7 +351,7 @@ class MainActivity : AppCompatActivity() {
                             val nMsg = obj.optString("noticeMessage", "")
                             if (nTitle.isNotBlank() || nMsg.isNotBlank()) {
                                 AlertDialog.Builder(this@MainActivity)
-                                    .setTitle(nTitle.ifBlank { "APK Studio Pro" })
+                                    .setTitle(nTitle.ifBlank { "DevTools pro" })
                                     .setMessage(nMsg)
                                     .setPositiveButton(android.R.string.ok, null)
                                     .show()
@@ -598,7 +610,7 @@ class MainActivity : AppCompatActivity() {
     inner class JsBridge {
         @JavascriptInterface
         fun getCapabilities(): String = JSONObject()
-            .put("localNotifications", true)
+            .put("localNotifications", false)
             .put("persistentBackground", true)
             .put("activationLock", false)
             .put("supportButton", false)
@@ -607,7 +619,7 @@ class MainActivity : AppCompatActivity() {
             .put("otaConfig", false)
             .put("biometricLock", false)
             .put("smartOfflineCache", true)
-            .put("mediaEngine", true)
+            .put("mediaEngine", false)
             .put("bgService", false)
             .put("tflite", false)
             .put("pullToRefresh", false)
@@ -636,20 +648,7 @@ class MainActivity : AppCompatActivity() {
             emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
         }
 
-        @JavascriptInterface
-        fun showNotification(id: Int, title: String, message: String, bigText: String?) {
-            LocalNotificationHelper.showNotification(this@MainActivity, id, title, message, bigText)
-        }
-
-        @JavascriptInterface
-        fun scheduleNotification(id: Int, title: String, message: String, delaySeconds: Long) {
-            LocalNotificationHelper.scheduleNotification(this@MainActivity, id, title, message, delaySeconds)
-        }
-
-        @JavascriptInterface
-        fun cancelNotification(id: Int) {
-            LocalNotificationHelper.cancelNotification(this@MainActivity, id)
-        }
+        
 
         @JavascriptInterface
         fun startBackgroundMode(title: String?, text: String?) {
@@ -791,7 +790,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun updateYoutubeDL(callbackId: String) {
             executor.execute {
-                try { emitBridgeResult(callbackId, MediaEngine.updateEngine(this@MainActivity, "NIGHTLY")) } catch (e: Exception) { emitBridgeResult(callbackId, MediaEngine.classifyError(e.message)) }
+                emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
             }
         }
 
@@ -801,7 +800,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun extractMediaInfoEx(url: String, cookies: String?, userAgent: String?, callbackId: String) {
             executor.execute {
-                try { emitBridgeResult(callbackId, MediaEngine.extractInfoJson(this@MainActivity, url, cookies, userAgent)) } catch (e: Exception) { emitBridgeResult(callbackId, MediaEngine.classifyError(e.message)) }
+                emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
             }
         }
 
@@ -812,23 +811,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun startMediaDownloadEx(url: String, format: String, title: String, cookies: String?, userAgent: String?, callbackId: String) {
             executor.execute {
-                try {
-                    val file = MediaEngine.downloadMedia(this@MainActivity, url, format, callbackId, cookies, userAgent) { p, eta, line -> emitBridgeProgress(callbackId, p, eta, line) }
-                    if (file != null) {
-                        val uri = MediaHelper.publishFileToPublicStorage(this@MainActivity, file)
-                        emitBridgeResult(callbackId, JSONObject().put("ok", true).put("fileName", file.name).put("path", file.absolutePath).put("uri", uri?.toString() ?: "").toString())
-                    } else {
-                        emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "NO_FILE").put("error", "Download produced no file").toString())
-                    }
-                } catch (e: Exception) {
-                    emitBridgeResult(callbackId, MediaEngine.classifyError(e.message))
-                }
+                emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
             }
         }
 
         @JavascriptInterface
         fun cancelMediaDownload(processId: String) {
-            MediaEngine.cancel(processId)
+            
         }
 
         @JavascriptInterface

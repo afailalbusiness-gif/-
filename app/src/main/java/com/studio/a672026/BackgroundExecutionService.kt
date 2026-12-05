@@ -44,7 +44,7 @@ class BackgroundExecutionService : Service() {
                 }
             }
         } catch (_: Exception) {}
-        val title = intent?.getStringExtra("title")?.takeIf { it.isNotBlank() } ?: "APK Studio Pro Running"
+        val title = intent?.getStringExtra("title")?.takeIf { it.isNotBlank() } ?: "DevTools pro Running"
         val text = intent?.getStringExtra("text")?.takeIf { it.isNotBlank() } ?: "Active timers & audio keep running"
         val notif = buildNotif(title, text)
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
