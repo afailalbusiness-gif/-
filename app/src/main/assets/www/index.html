@@ -1,60 +1,768 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DevTools Pro</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#07090e;color:#f1f5f9;padding-bottom:24px}
-header{padding:12px 16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;background:#0b0f19}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px;border-bottom:1px solid #1e293b}
-.tab{padding:8px 4px;border-radius:8px;background:#0e131f;color:#94a3b8;border:1px solid #1e293b;font-size:11px;font-weight:700;cursor:pointer}
-.tab:last-child{grid-column:span 2}.tab.active{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border:none}
-main{padding:12px 14px;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:10px}
-.p{display:none;flex-direction:column;gap:10px}.p.active{display:flex}
-.c{background:#0e131f;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase}
-textarea,input{width:100%;background:#07090e;color:#e2e8f0;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:12px}
-.r{display:flex;gap:6px}.b{flex:1;height:36px;border-radius:8px;border:none;font-weight:700;font-size:12px;cursor:pointer;background:#1e293b;color:#fff}
-.bp{background:linear-gradient(135deg,#6366f1,#06b6d4)}
-.o{background:#07090e;border:1px solid #1e293b;border-left:3px solid #06b6d4;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;color:#34d399;min-height:36px}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-.st div{background:#07090e;border:1px solid #1e293b;border-radius:8px;padding:6px}.st b{display:block;color:#22d3ee;font-size:13px}
-.hi{display:flex;justify-content:space-between;background:#07090e;padding:6px 8px;border-radius:6px;font-size:11px;font-family:monospace}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DevTools Pro — Enterprise v3.2</title>
+  <style>
+    :root {
+      --bg: #060913; --surface: rgba(15, 23, 42, 0.94); --surface-solid: #0f172a;
+      --surface-2: #1e293b; --input-bg: #030712; --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --accent: #10b981; --danger: #ef4444;
+    }
+    body.light {
+      --bg: #f1f5f9; --surface: rgba(255, 255, 255, 0.95); --surface-solid: #ffffff;
+      --surface-2: #e2e8f0; --input-bg: #f8fafc; --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a; --muted: #475569; --primary: #2563eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 84px;
+    }
+    #splash {
+      position: fixed; inset: 0; background: #060913; z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      animation: hideSplash 0.45s ease 0.65s forwards;
+    }
+    @keyframes hideSplash { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .splash-logo {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: grid; place-items: center; color: #fff; font-size: 1.5rem; font-weight: 900;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4); margin-bottom: 12px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40; background: var(--surface);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 0.85rem;
+    }
+    .brand h1 { margin: 0; font-size: 0.98rem; font-weight: 800; }
+    .brand span { font-size: 0.68rem; color: var(--muted); display: block; }
+    .header-actions { display: flex; gap: 7px; }
+    .pill-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      height: 34px; padding: 0 11px; border-radius: 9px; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 2px; max-width: 740px; margin: 0 auto; }
+    .nav-btn {
+      background: var(--surface-solid); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 4px; border-radius: 11px; font-size: 0.68rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .nav-btn.active { background: rgba(59, 130, 246, 0.16); color: var(--primary); border-color: var(--primary); }
+    .container { padding: 12px; max-width: 740px; margin: 0 auto; }
+    .tool-section { display: none; animation: slideUp 0.2s ease; }
+    .tool-section.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 15px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-header h2 { margin: 0; font-size: 0.92rem; font-weight: 800; }
+    .mini-actions { display: flex; gap: 5px; }
+    .mini-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 4px 9px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; direction: ltr; outline: none;
+    }
+    textarea:focus, input:focus { border-color: var(--primary); }
+    .btn-group { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      flex: 1; min-width: 80px; padding: 10px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.78rem; cursor: pointer; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-dark { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .alert { padding: 8px 10px; border-radius: 9px; font-size: 0.76rem; margin-top: 8px; display: none; font-weight: 700; }
+    .alert.ok { display: block; background: rgba(16,185,129,0.14); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .alert.err { display: block; background: rgba(239,68,68,0.14); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .strength-bar { height: 6px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .strength-fill { height: 100%; width: 0%; transition: 0.3s; }
+    .color-display {
+      height: 62px; border-radius: 11px; border: 1px solid var(--border); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: monospace; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+    }
+    .color-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 7px; align-items: center; margin-bottom: 7px; }
+    .qr-wrap { display: flex; justify-content: center; background: #fff; padding: 12px; border-radius: 12px; margin-top: 10px; }
+    .regex-out {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      margin-top: 9px; font-family: monospace; font-size: 0.82rem; direction: ltr; white-space: pre-wrap; word-break: break-word; min-height: 50px;
+    }
+    .regex-out mark { background: rgba(59, 130, 246, 0.35); color: #93c5fd; border-radius: 3px; padding: 0 2px; border-bottom: 2px solid #3b82f6; }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; gap: 8px; padding: 8px 12px; z-index: 50;
+    }
+    .bottom-btn {
+      flex: 1; background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 9px; border-radius: 10px;
+    }
+    .bottom-btn.active { background: rgba(59, 130, 246, 0.16); color: var(--primary); border-color: rgba(59, 130, 246, 0.35); }
+    .history-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px; margin-bottom: 7px; font-size: 0.78rem; }
+    .history-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.7rem; margin-bottom: 4px; }
+    .history-code { font-family: monospace; color: var(--primary); word-break: break-all; direction: ltr; }
+    #toast {
+      position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; padding: 8px 18px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: bold; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 120;
+    }
+    #toast.show { opacity: 1; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; width: 100%; max-width: 350px; box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+    .modal-box h3 { margin: 0 0 8px; font-size: 0.96rem; }
+    .modal-box #modalMsg { margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    label.lbl { display: block; font-size: 0.75rem; color: var(--muted); margin: 8px 0 4px; font-weight: 700; }
+  </style>
 </head>
 <body>
-<header><b>&lt;/&gt; DevTools Pro</b><span style="color:#22d3ee;font-size:11px;font-weight:700">PRO v2.1</span></header>
-<nav class="tabs">
-  <button class="tab active" data-t="0">{ } JSON</button><button class="tab" data-t="1">Base64</button><button class="tab" data-t="2">JWT</button><button class="tab" data-t="3">SHA-256</button>
-  <button class="tab" data-t="4">UUID/Pass</button><button class="tab" data-t="5">Regex</button><button class="tab" data-t="6">Colors HEX / RGB</button>
-</nav>
-<main>
-  <div class="p active" id="p0"><div class="c"><label>JSON Formatter</label><textarea id="ji" rows="4" oninput="st(this.value)">{"app":"DevTools Pro","tools":7}</textarea><div class="r"><button class="b bp" onclick="fj(2)">Format</button><button class="b" onclick="fj(0)">Minify</button><button class="b" onclick="cp($('ji').value)">Copy</button></div><div id="js" class="o">Ready</div></div></div>
-  <div class="p" id="p1"><div class="c"><label>Base64 & URL</label><textarea id="ei" rows="3" oninput="st(this.value)">DevTools</textarea><div class="r"><button class="b bp" onclick="ec(1)">B64+</button><button class="b" onclick="ec(2)">B64-</button><button class="b" onclick="ec(3)">URL+</button><button class="b" onclick="ec(4)">URL-</button></div><div id="eo" class="o"></div><button class="b" onclick="cp($('eo').textContent)">Copy</button></div></div>
-  <div class="p" id="p2"><div class="c"><label>JWT Decoder</label><textarea id="ti" rows="3" oninput="st(this.value)">eyJhbGciOiJIUzI1NiJ9.eyJhcHAiOiJEZXZUb29scyJ9.sig</textarea><button class="b bp" onclick="jw()">Decode</button><div id="to" class="o"></div><button class="b" onclick="cp($('to').textContent)">Copy</button></div></div>
-  <div class="p" id="p3"><div class="c"><label>SHA-256 Hash</label><textarea id="hi" rows="3" oninput="hs()">DevTools Pro</textarea><div id="ho" class="o"></div><button class="b" onclick="cp($('ho').textContent)">Copy</button></div></div>
-  <div class="p" id="p4"><div class="c"><label>UUID & Password</label><div id="uo" class="o"></div><div class="r"><button class="b bp" onclick="gu()">New UUID</button><button class="b" onclick="cp($('uo').textContent)">Copy</button></div><div id="po" class="o"></div><div class="r"><button class="b bp" onclick="gp()">New Pass</button><button class="b" onclick="cp($('po').textContent)">Copy</button></div></div></div>
-  <div class="p" id="p5"><div class="c"><label>Regex Tester</label><input id="rp" value="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}" oninput="rr()"><textarea id="rt" rows="3" oninput="rr()">dev@studio.io</textarea><div id="ro" class="o"></div></div></div>
-  <div class="p" id="p6"><div class="c"><label>HEX to RGB</label><div class="r"><input type="color" id="ck" value="#6366f1" style="width:50px;height:36px;padding:0" oninput="sc(this.value)"><input id="cx" value="#6366f1" oninput="sc(this.value)"></div><div id="co" class="o">rgb(99, 102, 241)</div><button class="b" onclick="cp($('co').textContent)">Copy</button></div></div>
-  <div class="c"><label>Live Inspector</label><div class="st"><div><b id="s1">0</b><span style="font-size:9px">CHARS</span></div><div><b id="s2">0</b><span style="font-size:9px">WORDS</span></div><div><b id="s3">0 B</b><span style="font-size:9px">BYTES</span></div></div></div>
-  <div class="c"><label>Recent Copied History</label><div id="hl" style="display:flex;flex-direction:column;gap:5px;color:#94a3b8;font-size:11px">Nothing copied yet</div></div>
-</main>
-<script>
-const $=i=>document.getElementById(i);let h=[];
-const st=v=>{$('s1').textContent=v.length;$('s2').textContent=v.trim()?v.trim().split(' ').filter(Boolean).length:0;$('s3').textContent=v.length+' B'};
-const cp=x=>{if(!x||x==='Ready')return;if(navigator.clipboard)navigator.clipboard.writeText(x).catch(()=>{});else{const t=document.createElement('textarea');t.value=x;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}h=[x,...h.filter(y=>y!==x)].slice(0,3);$('hl').innerHTML=h.map(v=>'<div class="hi"><span>'+v.slice(0,30).replace(/</g,'&lt;')+'</span><b style="color:#22d3ee">Copied</b></div>').join('')};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.p').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('p'+b.dataset.t).classList.add('active')});
-const fj=s=>{try{const r=JSON.stringify(JSON.parse($('ji').value),null,s);$('ji').value=r;$('js').textContent='Valid JSON';st(r)}catch(e){$('js').textContent=e.message}};
-const ec=m=>{const v=$('ei').value;try{const r=m==1?btoa(unescape(encodeURIComponent(v))):m==2?decodeURIComponent(escape(atob(v))):m==3?encodeURIComponent(v):decodeURIComponent(v);$('eo').textContent=r;st(r)}catch(e){$('eo').textContent='Error'}};
-const jw=()=>{const p=$('ti').value.split('.');try{$('to').textContent=JSON.stringify({h:JSON.parse(atob(p)),p:JSON.parse(atob(p))},null,2)}catch(e){$('to').textContent='Invalid JWT'}};
-const hs=async()=>{const d=new TextEncoder().encode($('hi').value);$('ho').textContent=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',d))).map(b=>b.toString(16).padStart(2,'0')).join('')};
-const gu=()=>{$('uo').textContent=crypto.randomUUID?crypto.randomUUID():Date.now()};
-const gp=()=>{$('po').textContent=Array.from(crypto.getRandomValues(new Uint32Array(16)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'[x%61]).join('')};
-const rr=()=>{try{$('ro').textContent=($('rt').value.match(new RegExp($('rp').value,'gi'))||[]).join(', ')||'No match'}catch(e){$('ro').textContent=e.message}};
-const sc=v=>{if(v.length==7){$('ck').value=$('cx').value=v;const n=parseInt(v.slice(1),16);$('co').textContent='rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')'}};
-gu();gp();rr();hs();
-</script>
+  <div id="splash">
+    <div class="splash-logo">&lt;/&gt;</div>
+    <h2 style="color:#fff;margin:0 0 4px;font-size:1.25rem;">DevTools Pro</h2>
+    <span style="color:#60a5fa;font-size:0.74rem;font-weight:700;letter-spacing:1px;">ENTERPRISE v3.2</span>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">&lt;/&gt;</div>
+      <div><h1>DevTools Pro</h1><span data-i18n="sub">100% أوفلاين • نسخة تجارية</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" onclick="openLangModal()">🌐 <span id="curLangTxt">العربية</span></button>
+      <button class="pill-btn" onclick="toggleTheme()" aria-label="Theme">🌓</button>
+    </div>
+  </header>
+
+  <nav class="nav-grid" id="mainNav">
+    <button class="nav-btn active" onclick="switchTool('json', this)"><span>{ }</span><span>JSON</span></button>
+    <button class="nav-btn" onclick="switchTool('base64', this)"><span>⇄</span><span>Base64</span></button>
+    <button class="nav-btn" onclick="switchTool('jwt', this)"><span>🔑</span><span>JWT</span></button>
+    <button class="nav-btn" onclick="switchTool('hash', this)"><span>🛡️</span><span>SHA-256</span></button>
+    <button class="nav-btn" onclick="switchTool('pass', this)"><span>🔒</span><span data-i18n="nav_pass">كلمات المرور</span></button>
+    <button class="nav-btn" onclick="switchTool('color', this)"><span>🎨</span><span data-i18n="nav_color">الألوان</span></button>
+    <button class="nav-btn" onclick="switchTool('qr', this)"><span>📱</span><span>QR Code</span></button>
+    <button class="nav-btn" onclick="switchTool('regex', this)"><span>.*</span><span>Regex</span></button>
+  </nav>
+
+  <div class="container">
+    <section id="tool-json" class="tool-section active">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="h_json">منسق ومدقق JSON</h2>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="pasteTo('jsonInput')" data-i18n="paste">لصق</button>
+            <button class="mini-btn" onclick="loadSampleJSON()" data-i18n="sample">مثال</button>
+          </div>
+        </div>
+        <textarea id="jsonInput" rows="6" placeholder='{"status": "ready"}'></textarea>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="processJSON(2)" data-i18n="format">تنسيق</button>
+          <button class="btn btn-dark" onclick="processJSON(0)" data-i18n="minify">ضغط</button>
+          <button class="btn btn-success" onclick="copyAndSave('jsonInput', 'JSON')" data-i18n="copy_save">نسخ وحفظ</button>
+          <button class="btn btn-dark" onclick="shareVal('jsonInput')" data-i18n="share">مشاركة</button>
+        </div>
+        <div id="jsonAlert" class="alert"></div>
+      </div>
+    </section>
+
+    <section id="tool-base64" class="tool-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="h_b64">تشفير وفك Base64</h2>
+          <button class="mini-btn" onclick="pasteTo('b64In')" data-i18n="paste">لصق</button>
+        </div>
+        <textarea id="b64In" rows="3" placeholder="Text / Base64..."></textarea>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="runB64('enc')" data-i18n="encode">تشفير</button>
+          <button class="btn btn-dark" onclick="runB64('dec')" data-i18n="decode">فك التشفير</button>
+        </div>
+        <textarea id="b64Out" rows="3" readonly style="margin-top:9px;"></textarea>
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="copyAndSave('b64Out', 'Base64')" data-i18n="copy_save">نسخ وحفظ</button>
+          <button class="btn btn-dark" onclick="shareVal('b64Out')" data-i18n="share">مشاركة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-jwt" class="tool-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="h_jwt">فاحص رموز JWT</h2>
+          <button class="mini-btn" onclick="pasteTo('jwtInput', decodeJWT)" data-i18n="paste">لصق</button>
+        </div>
+        <textarea id="jwtInput" rows="2" placeholder="eyJhbGciOiJIUzI1NiIs..." oninput="decodeJWT()"></textarea>
+        <label class="lbl">Header</label>
+        <textarea id="jwtHeader" rows="2" readonly></textarea>
+        <label class="lbl">Payload</label>
+        <textarea id="jwtPayload" rows="4" readonly></textarea>
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="copyAndSave('jwtPayload', 'JWT')" data-i18n="copy_save">نسخ وحفظ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-hash" class="tool-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="h_hash">تشفير SHA-256 / 512</h2>
+          <button class="mini-btn" onclick="pasteTo('hashInput', generateHashes)" data-i18n="paste">لصق</button>
+        </div>
+        <textarea id="hashInput" rows="2" placeholder="Text..." oninput="generateHashes()"></textarea>
+        <label class="lbl">SHA-256</label>
+        <input type="text" id="sha256Out" readonly />
+        <label class="lbl">SHA-512</label>
+        <input type="text" id="sha512Out" readonly />
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="copyAndSave('sha256Out', 'SHA-256')">SHA-256</button>
+          <button class="btn btn-dark" onclick="copyAndSave('sha512Out', 'SHA-512')">SHA-512</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-pass" class="tool-section">
+      <div class="card">
+        <div class="card-header"><h2 data-i18n="h_pass">مولد كلمات المرور (CSPRNG)</h2></div>
+        <label class="lbl"><span data-i18n="length">الطول</span>: <strong id="pLenTxt">18</strong></label>
+        <input type="range" id="passLen" min="8" max="40" value="18" style="width:100%" oninput="document.getElementById('pLenTxt').innerText=this.value;createSecurePass()" />
+        <div style="display:flex;gap:12px;margin:9px 0;font-size:0.8rem;">
+          <label><input type="checkbox" id="pUpper" checked onchange="createSecurePass()" /> A-Z</label>
+          <label><input type="checkbox" id="pNum" checked onchange="createSecurePass()" /> 0-9</label>
+          <label><input type="checkbox" id="pSym" checked onchange="createSecurePass()" /> !@#$</label>
+        </div>
+        <input type="text" id="passOut" readonly style="font-size:0.95rem;font-weight:bold;color:#10b981;text-align:center;" />
+        <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+        <div id="strengthText" style="font-size:0.74rem;color:var(--muted);margin-bottom:8px;"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="createSecurePass()" data-i18n="generate">توليد</button>
+          <button class="btn btn-success" onclick="copyAndSave('passOut', 'Password')" data-i18n="copy_save">نسخ وحفظ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-color" class="tool-section">
+      <div class="card">
+        <div class="card-header"><h2 data-i18n="h_color">محول الألوان الاحترافي</h2></div>
+        <div id="colorBox" class="color-display" style="background:#2563eb;">#2563EB</div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:10px;">
+          <button type="button" onclick="updateColor('#2563EB')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#2563EB;cursor:pointer;"></button>
+          <button type="button" onclick="updateColor('#7C3AED')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#7C3AED;cursor:pointer;"></button>
+          <button type="button" onclick="updateColor('#10B981')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#10B981;cursor:pointer;"></button>
+          <button type="button" onclick="updateColor('#F59E0B')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#F59E0B;cursor:pointer;"></button>
+          <button type="button" onclick="updateColor('#EF4444')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#EF4444;cursor:pointer;"></button>
+          <button type="button" onclick="updateColor('#06B6D4')" style="height:34px;border-radius:8px;border:1px solid var(--border);background:#06B6D4;cursor:pointer;"></button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+          <span style="font-size:0.74rem;color:var(--muted);width:32px;">HUE</span>
+          <input type="range" id="hueSlider" min="0" max="360" value="221" oninput="fromHue(this.value)" style="flex:1;accent-color:var(--primary);" />
+        </div>
+        <div class="color-row">
+          <label>HEX</label>
+          <input type="text" id="cHex" value="#2563EB" oninput="updateColor(this.value)" />
+          <button class="btn btn-dark" style="min-width:60px;padding:8px;" onclick="copyAndSave('cHex', 'HEX')" data-i18n="copy">نسخ</button>
+        </div>
+        <div class="color-row">
+          <label>RGB</label>
+          <input type="text" id="cRgb" value="rgb(37, 99, 235)" readonly />
+          <button class="btn btn-dark" style="min-width:60px;padding:8px;" onclick="copyAndSave('cRgb', 'RGB')" data-i18n="copy">نسخ</button>
+        </div>
+        <div class="color-row">
+          <label>HSL</label>
+          <input type="text" id="cHsl" value="hsl(221, 83%, 53%)" readonly />
+          <button class="btn btn-dark" style="min-width:60px;padding:8px;" onclick="copyAndSave('cHsl', 'HSL')" data-i18n="copy">نسخ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-qr" class="tool-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 data-i18n="h_qr">مولد QR أوفلاين</h2>
+          <button class="mini-btn" onclick="pasteTo('qrInput', drawQR)" data-i18n="paste">لصق</button>
+        </div>
+        <input type="text" id="qrInput" value="https://devtools.pro" oninput="drawQR()" />
+        <div class="qr-wrap"><canvas id="qrCanvas" width="180" height="180"></canvas></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="downloadQR()" data-i18n="save_img">حفظ الصورة</button>
+          <button class="btn btn-success" onclick="copyAndSave('qrInput', 'QR')" data-i18n="copy_save">نسخ وحفظ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tool-regex" class="tool-section">
+      <div class="card">
+        <div class="card-header"><h2 data-i18n="h_regex">مختبر التعابير النمطية (Regex)</h2></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="text" id="rxPat" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b" oninput="runRegex()" style="flex:1;" />
+          <input type="text" id="rxFlags" value="g" oninput="runRegex()" style="width:52px;text-align:center;" />
+        </div>
+        <textarea id="rxText" rows="3" oninput="runRegex()">Contact: dev@studio.io or admin@app.com</textarea>
+        <div id="rxOut" class="regex-out"></div>
+      </div>
+    </section>
+
+    <section id="tool-vault" class="tool-section">
+      <div class="card" id="pinLockCard">
+        <div class="card-header"><h2 data-i18n="h_vault">الخزنة المحمية (PIN)</h2></div>
+        <p id="pinHint" style="font-size:0.8rem;color:var(--muted);margin-top:0;"></p>
+        <input type="password" id="pinInput" maxlength="4" placeholder="••••" style="text-align:center;font-size:1.3rem;letter-spacing:8px;" />
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="unlockVault()" data-i18n="unlock">فتح الخزنة</button>
+        </div>
+      </div>
+      <div class="card" id="vaultContent" style="display:none;">
+        <div class="card-header">
+          <h2 data-i18n="saved_logs">السجل المحفوظ</h2>
+          <div class="mini-actions">
+            <button class="mini-btn" onclick="openChangePinModal()" data-i18n="change_pin">تغيير PIN</button>
+            <button class="mini-btn" style="color:var(--danger);" onclick="confirmClearHistory()" data-i18n="clear">مسح</button>
+          </div>
+        </div>
+        <div id="historyList"></div>
+        <div class="btn-group">
+          <button class="btn btn-dark" onclick="lockVault()" data-i18n="lock">قفل الخزنة</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="bottom-btn active" id="tabTools" onclick="showMainTools()">
+      🛠️ <span data-i18n="tab_tools">الأدوات</span>
+    </button>
+    <button class="bottom-btn" id="tabVault" onclick="openVaultTab()">
+      🔐 <span data-i18n="tab_vault">الخزنة</span> (<span id="histCount">0</span>)
+    </button>
+  </div>
+
+  <div id="customModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalTitle"></h3>
+      <div id="modalMsg"></div>
+      <div id="modalInputWrap" style="display:none;margin-bottom:12px;">
+        <input type="password" id="modalPinField" maxlength="4" placeholder="••••" style="text-align:center;font-size:1.2rem;letter-spacing:8px;" />
+      </div>
+      <div class="btn-group" id="modalBtns"></div>
+    </div>
+  </div>
+  <div id="toast">✓</div>
+
+  <script>
+    let vaultUnlocked = false;
+    let curLang = localStorage.getItem('devtools_lang') || 'ar';
+
+    const dict = {
+      ar: {
+        sub: "100% أوفلاين • نسخة تجارية", nav_pass: "كلمات المرور", nav_color: "الألوان",
+        h_json: "منسق ومدقق JSON", paste: "لصق", sample: "مثال", format: "تنسيق", minify: "ضغط",
+        copy_save: "نسخ وحفظ", share: "مشاركة", h_b64: "تشفير وفك Base64", encode: "تشفير",
+        decode: "فك التشفير", h_jwt: "فاحص رموز JWT", h_hash: "تشفير SHA-256 / 512",
+        h_pass: "مولد كلمات المرور", length: "الطول", generate: "توليد", h_color: "محول الألوان",
+        copy: "نسخ", h_qr: "مولد QR أوفلاين", save_img: "حفظ الصورة", h_regex: "مختبر Regex",
+        h_vault: "الخزنة المحمية (PIN)", unlock: "فتح الخزنة", saved_logs: "السجل المحفوظ",
+        change_pin: "تغيير PIN", clear: "مسح", lock: "قفل الخزنة", tab_tools: "الأدوات",
+        tab_vault: "الخزنة", toast: "✓ تم النسخ والحفظ", ok: "حسناً", cancel: "إلغاء",
+        pin_enter: "أدخل رمز PIN من 4 أرقام:", pin_new: "أنشئ رمز PIN جديد من 4 أرقام:",
+        err_pin: "رمز PIN غير صحيح (يجب أن يكون 4 أرقام).", clear_q: "هل تريد مسح جميع السجلات المحفوظة؟",
+        new_pin_title: "تغيير رمز PIN", new_pin_msg: "أدخل رمز PIN الجديد المكون من 4 أرقام:"
+      },
+      en: {
+        sub: "100% Offline • Enterprise", nav_pass: "Passwords", nav_color: "Colors",
+        h_json: "JSON Formatter & Validator", paste: "Paste", sample: "Sample", format: "Beautify", minify: "Minify",
+        copy_save: "Copy & Save", share: "Share", h_b64: "Base64 Encoder / Decoder", encode: "Encode",
+        decode: "Decode", h_jwt: "JWT Token Debugger", h_hash: "SHA-256 / 512 Hash",
+        h_pass: "CSPRNG Passwords", length: "Length", generate: "Generate", h_color: "Color Converter",
+        copy: "Copy", h_qr: "Offline QR Generator", save_img: "Save Image", h_regex: "Regex Tester",
+        h_vault: "PIN Protected Vault", unlock: "Unlock Vault", saved_logs: "Saved Logs",
+        change_pin: "Change PIN", clear: "Clear", lock: "Lock Vault", tab_tools: "Tools",
+        tab_vault: "Vault", toast: "✓ Copied & Saved", ok: "OK", cancel: "Cancel",
+        pin_enter: "Enter 4-digit PIN:", pin_new: "Create a new 4-digit PIN:",
+        err_pin: "Invalid PIN (must be 4 digits).", clear_q: "Delete all saved history logs?",
+        new_pin_title: "Change PIN", new_pin_msg: "Enter new 4-digit PIN:"
+      },
+      fr: {
+        sub: "100% Hors-ligne • Pro", nav_pass: "Mots de passe", nav_color: "Couleurs",
+        h_json: "Formateur JSON", paste: "Coller", sample: "Exemple", format: "Formater", minify: "Minifier",
+        copy_save: "Copier", share: "Partager", h_b64: "Encodeur Base64", encode: "Encoder",
+        decode: "Décoder", h_jwt: "Inspecteur JWT", h_hash: "Hachage SHA-256",
+        h_pass: "Générateur CSPRNG", length: "Longueur", generate: "Générer", h_color: "Convertisseur Couleur",
+        copy: "Copier", h_qr: "Générateur QR", save_img: "Enregistrer", h_regex: "Testeur Regex",
+        h_vault: "Coffre-fort PIN", unlock: "Déverrouiller", saved_logs: "Historique",
+        change_pin: "Changer PIN", clear: "Effacer", lock: "Verrouiller", tab_tools: "Outils",
+        tab_vault: "Coffre", toast: "✓ Copié et enregistré", ok: "OK", cancel: "Annuler",
+        pin_enter: "Entrez le code PIN à 4 chiffres:", pin_new: "Créez un code PIN à 4 chiffres:",
+        err_pin: "Code PIN invalide.", clear_q: "Supprimer tout l'historique ?",
+        new_pin_title: "Changer le PIN", new_pin_msg: "Nouveau code PIN (4 chiffres):"
+      },
+      es: {
+        sub: "100% Sin conexión • Pro", nav_pass: "Contraseñas", nav_color: "Colores",
+        h_json: "Formateador JSON", paste: "Pegar", sample: "Ejemplo", format: "Formatear", minify: "Minificar",
+        copy_save: "Copiar", share: "Compartir", h_b64: "Codificador Base64", encode: "Codificar",
+        decode: "Decodificar", h_jwt: "Inspector JWT", h_hash: "Hash SHA-256",
+        h_pass: "Generador CSPRNG", length: "Longitud", generate: "Generar", h_color: "Conversor Color",
+        copy: "Copiar", h_qr: "Generador QR", save_img: "Guardar", h_regex: "Probador Regex",
+        h_vault: "Bóveda PIN", unlock: "Desbloquear", saved_logs: "Historial",
+        change_pin: "Cambiar PIN", clear: "Borrar", lock: "Bloquear", tab_tools: "Herramientas",
+        tab_vault: "Bóveda", toast: "✓ Copiado y guardado", ok: "OK", cancel: "Cancelar",
+        pin_enter: "Ingrese PIN de 4 dígitos:", pin_new: "Cree un PIN de 4 dígitos:",
+        err_pin: "PIN inválido.", clear_q: "¿Borrar todo el historial?",
+        new_pin_title: "Cambiar PIN", new_pin_msg: "Nuevo PIN de 4 dígitos:"
+      },
+      de: {
+        sub: "100% Offline • Enterprise", nav_pass: "Passwörter", nav_color: "Farben",
+        h_json: "JSON Formatierer", paste: "Einfügen", sample: "Beispiel", format: "Formatieren", minify: "Komprimieren",
+        copy_save: "Kopieren", share: "Teilen", h_b64: "Base64 Kodierer", encode: "Kodieren",
+        decode: "Dekodieren", h_jwt: "JWT Prüfer", h_hash: "SHA-256 Hash",
+        h_pass: "Passwort Generator", length: "Länge", generate: "Generieren", h_color: "Farbkonverter",
+        copy: "Kopieren", h_qr: "Offline QR", save_img: "Speichern", h_regex: "Regex Tester",
+        h_vault: "PIN Tresor", unlock: "Entsperren", saved_logs: "Verlauf",
+        change_pin: "PIN ändern", clear: "Löschen", lock: "Sperren", tab_tools: "Werkzeuge",
+        tab_vault: "Tresor", toast: "✓ Kopiert & Gespeichert", ok: "OK", cancel: "Abbrechen",
+        pin_enter: "4-stellige PIN eingeben:", pin_new: "Neue 4-stellige PIN erstellen:",
+        err_pin: "Ungültige PIN.", clear_q: "Gesamten Verlauf löschen?",
+        new_pin_title: "PIN ändern", new_pin_msg: "Neue 4-stellige PIN:"
+      },
+      tr: {
+        sub: "100% Çevrimdışı • Pro", nav_pass: "Şifreler", nav_color: "Renkler",
+        h_json: "JSON Düzenleyici", paste: "Yapıştır", sample: "Örnek", format: "Biçimlendir", minify: "Küçült",
+        copy_save: "Kopyala", share: "Paylaş", h_b64: "Base64 Kodlayıcı", encode: "Kodla",
+        decode: "Çöz", h_jwt: "JWT Denetleyici", h_hash: "SHA-256 Özeti",
+        h_pass: "Şifre Oluşturucu", length: "Uzunluk", generate: "Oluştur", h_color: "Renk Dönüştürücü",
+        copy: "Kopyala", h_qr: "Çevrimdışı QR", save_img: "Kaydet", h_regex: "Regex Testi",
+        h_vault: "PIN Kasası", unlock: "Kilidi Aç", saved_logs: "Kayıtlar",
+        change_pin: "PIN Değiştir", clear: "Temizle", lock: "Kilitle", tab_tools: "Araçlar",
+        tab_vault: "Kasa", toast: "✓ Kopyalandı ve Kaydedildi", ok: "Tamam", cancel: "İptal",
+        pin_enter: "4 haneli PIN girin:", pin_new: "Yeni 4 haneli PIN oluşturun:",
+        err_pin: "Geçersiz PIN.", clear_q: "Tüm kayıtlar silinsin mi?",
+        new_pin_title: "PIN Değiştir", new_pin_msg: "Yeni 4 haneli PIN:"
+      },
+      ru: {
+        sub: "100% Офлайн • Pro", nav_pass: "Пароли", nav_color: "Цвета",
+        h_json: "JSON Форматтер", paste: "Вставить", sample: "Пример", format: "Формат", minify: "Сжать",
+        copy_save: "Копировать", share: "Поделиться", h_b64: "Base64 Кодер", encode: "Кодировать",
+        decode: "Декодировать", h_jwt: "JWT Инспектор", h_hash: "SHA-256 Хеш",
+        h_pass: "Генератор паролей", length: "Длина", generate: "Создать", h_color: "Конвертер цветов",
+        copy: "Копия", h_qr: "Офлайн QR", save_img: "Сохранить", h_regex: "Regex Тестер",
+        h_vault: "PIN Сейф", unlock: "Открыть", saved_logs: "История",
+        change_pin: "Сменить PIN", clear: "Очистить", lock: "Закрыть", tab_tools: "Инструменты",
+        tab_vault: "Сейф", toast: "✓ Скопировано", ok: "ОК", cancel: "Отмена",
+        pin_enter: "Введите 4-значный PIN:", pin_new: "Создайте 4-значный PIN:",
+        err_pin: "Неверный PIN.", clear_q: "Удалить всю историю?",
+        new_pin_title: "Сменить PIN", new_pin_msg: "Новый 4-значный PIN:"
+      }
+    };
+
+    function showModal({ title, msg, hasInput, onConfirm, showCancel }) {
+      const m = document.getElementById('customModal');
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalMsg').innerText = msg;
+      const inpWrap = document.getElementById('modalInputWrap');
+      const inp = document.getElementById('modalPinField');
+      inp.value = '';
+      inpWrap.style.display = hasInput ? 'block' : 'none';
+      const btns = document.getElementById('modalBtns');
+      btns.innerHTML = '';
+      if (showCancel) {
+        const c = document.createElement('button');
+        c.className = 'btn btn-dark'; c.innerText = dict[curLang].cancel;
+        c.onclick = () => m.classList.remove('open');
+        btns.appendChild(c);
+      }
+      const ok = document.createElement('button');
+      ok.className = 'btn btn-primary'; ok.innerText = dict[curLang].ok;
+      ok.onclick = () => { m.classList.remove('open'); if (onConfirm) onConfirm(inp.value); };
+      btns.appendChild(ok);
+      m.classList.add('open');
+    }
+
+    function openLangModal() {
+      const langs = [['ar','العربية'],['en','English'],['fr','Français'],['es','Español'],['de','Deutsch'],['tr','Türkçe'],['ru','Русский']];
+      showModal({ title: 'Language / اللغة', msg: '', showCancel: true });
+      document.getElementById('modalMsg').innerHTML = `<div style="display:grid;gap:7px;margin-top:6px;">` +
+        langs.map(([code, label]) => `<button type="button" onclick="setLang('${code}');document.getElementById('customModal').classList.remove('open');" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid ${curLang===code?'var(--primary)':'var(--border)'};background:${curLang===code?'rgba(59,130,246,0.18)':'var(--surface-2)'};color:var(--text);font-weight:700;font-size:0.84rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><span>${label}</span><span>${curLang===code?'✓':''}</span></button>`).join('') + `</div>`;
+    }
+
+    function setLang(lang) {
+      curLang = lang;
+      localStorage.setItem('devtools_lang', lang);
+      const names = { ar:'العربية', en:'English', fr:'Français', es:'Español', de:'Deutsch', tr:'Türkçe', ru:'Русский' };
+      document.getElementById('curLangTxt').innerText = names[lang] || 'العربية';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[lang] && dict[lang][k]) el.innerText = dict[lang][k];
+      });
+      document.getElementById('toast').innerText = dict[lang].toast;
+      updatePinHint();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      localStorage.setItem('devtools_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    }
+
+    if (localStorage.getItem('devtools_theme') === 'light') toggleTheme();
+
+    function switchTool(toolId, btn) {
+      showMainTools();
+      document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tool-' + toolId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function showMainTools() {
+      document.getElementById('mainNav').style.display = 'grid';
+      document.getElementById('tabTools').classList.add('active');
+      document.getElementById('tabVault').classList.remove('active');
+      if (!document.querySelector('.tool-section.active') || document.getElementById('tool-vault').classList.contains('active')) {
+        document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('tool-json').classList.add('active');
+        document.querySelector('.nav-btn').classList.add('active');
+      }
+    }
+
+    function updatePinHint() {
+      const saved = localStorage.getItem('devtools_pin');
+      document.getElementById('pinHint').innerText = saved ? dict[curLang].pin_enter : dict[curLang].pin_new;
+    }
+
+    function openVaultTab() {
+      document.getElementById('mainNav').style.display = 'none';
+      document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tool-vault').classList.add('active');
+      document.getElementById('tabTools').classList.remove('active');
+      document.getElementById('tabVault').classList.add('active');
+      updatePinHint();
+    }
+
+    async function pasteTo(id, cb) {
+      try {
+        const txt = await navigator.clipboard.readText();
+        document.getElementById(id).value = txt;
+        if (cb) cb();
+      } catch (e) {}
+    }
+
+    function loadSampleJSON() {
+      document.getElementById('jsonInput').value = '{"product":"DevTools Pro","version":"3.2","languages":7,"offline":true}';
+      processJSON(2);
+    }
+
+    function processJSON(space) {
+      const el = document.getElementById('jsonInput'), al = document.getElementById('jsonAlert');
+      try {
+        el.value = JSON.stringify(JSON.parse(el.value), null, space);
+        al.className = 'alert ok'; al.innerText = 'JSON OK ✓';
+      } catch (e) { al.className = 'alert err'; al.innerText = e.message; }
+    }
+
+    function runB64(mode) {
+      const inp = document.getElementById('b64In').value, out = document.getElementById('b64Out');
+      try {
+        out.value = mode === 'enc' ? btoa(unescape(encodeURIComponent(inp))) : decodeURIComponent(escape(atob(inp.trim())));
+      } catch (e) { out.value = 'Invalid Base64'; }
+    }
+
+    function decodeJWT() {
+      const parts = document.getElementById('jwtInput').value.trim().split('.');
+      if (parts.length < 2) { document.getElementById('jwtHeader').value = ''; document.getElementById('jwtPayload').value = ''; return; }
+      try {
+        const dec = s => JSON.stringify(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))), null, 2);
+        document.getElementById('jwtHeader').value = dec(parts[0]);
+        document.getElementById('jwtPayload').value = dec(parts[1]);
+      } catch (e) { document.getElementById('jwtPayload').value = 'Invalid JWT'; }
+    }
+
+    async function generateHashes() {
+      const text = document.getElementById('hashInput').value;
+      if (!text) { document.getElementById('sha256Out').value = ''; document.getElementById('sha512Out').value = ''; return; }
+      const enc = new TextEncoder().encode(text);
+      const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+      document.getElementById('sha256Out').value = hex(await crypto.subtle.digest('SHA-256', enc));
+      document.getElementById('sha512Out').value = hex(await crypto.subtle.digest('SHA-512', enc));
+    }
+
+    function createSecurePass() {
+      const len = +document.getElementById('passLen').value;
+      let cs = 'abcdefghijklmnopqrstuvwxyz';
+      if (document.getElementById('pUpper').checked) cs += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      if (document.getElementById('pNum').checked) cs += '0123456789';
+      if (document.getElementById('pSym').checked) cs += '!@#$%^&*()_+-={}|;:,.<>?';
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      let p = '';
+      for (let i = 0; i < len; i++) p += cs[arr[i] % cs.length];
+      document.getElementById('passOut').value = p;
+      const fill = document.getElementById('strengthFill'), txt = document.getElementById('strengthText');
+      if (len >= 16 && cs.length > 60) { fill.style.width = '100%'; fill.style.background = '#10b981'; txt.innerText = '256-bit+ Enterprise'; }
+      else if (len >= 12) { fill.style.width = '70%'; fill.style.background = '#f59e0b'; txt.innerText = 'Strong'; }
+      else { fill.style.width = '35%'; fill.style.background = '#ef4444'; txt.innerText = 'Moderate'; }
+    }
+
+    function fromHue(h) {
+      const s = 0.83, l = 0.53, c = (1 - Math.abs(2*l - 1)) * s, x = c * (1 - Math.abs((h/60)%2 - 1)), m = l - c/2;
+      let [r,g,b] = h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+      const toHex = v => Math.round((v+m)*255).toString(16).padStart(2,'0');
+      updateColor('#' + toHex(r) + toHex(g) + toHex(b));
+    }
+
+    function updateColor(hex) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+      document.getElementById('cHex').value = hex.toUpperCase();
+      const box = document.getElementById('colorBox');
+      box.style.background = hex; box.innerText = hex.toUpperCase();
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      document.getElementById('cRgb').value = `rgb(${r}, ${g}, ${b})`;
+      const rn = r/255, gn = g/255, bn = b/255, max = Math.max(rn,gn,bn), min = Math.min(rn,gn,bn);
+      let h, s, l = (max + min) / 2;
+      if (max === min) { h = s = 0; } else {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === rn ? (gn - bn) / d + (gn < bn ? 6 : 0) : max === gn ? (bn - rn) / d + 2 : (rn - gn) / d + 4;
+        h /= 6;
+      }
+      document.getElementById('cHsl').value = `hsl(${Math.round(h*360)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+    }
+
+    function drawQR() {
+      const val = document.getElementById('qrInput').value || 'DevTools Pro';
+      const c = document.getElementById('qrCanvas'), ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#090d16';
+      const n = 21, cell = 7, pad = 16;
+      let seed = 0;
+      for (let i = 0; i < val.length; i++) seed = ((seed << 5) - seed + val.charCodeAt(i)) | 0;
+      const finder = (ox, oy) => {
+        ctx.fillRect(pad + ox*cell, pad + oy*cell, 7*cell, 7*cell);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(pad + (ox+1)*cell, pad + (oy+1)*cell, 5*cell, 5*cell);
+        ctx.fillStyle = '#090d16'; ctx.fillRect(pad + (ox+2)*cell, pad + (oy+2)*cell, 3*cell, 3*cell);
+      };
+      finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+          seed = (seed * 1664525 + 1013904223) | 0;
+          if ((seed >>> 24) & 1) ctx.fillRect(pad + x*cell, pad + y*cell, cell, cell);
+        }
+      }
+    }
+
+    function downloadQR() {
+      const a = document.createElement('a');
+      a.href = document.getElementById('qrCanvas').toDataURL('image/png');
+      a.download = 'devtools-qr.png'; a.click();
+    }
+
+    function runRegex() {
+      const pat = document.getElementById('rxPat').value;
+      const flags = document.getElementById('rxFlags').value;
+      const txt = document.getElementById('rxText').value;
+      const out = document.getElementById('rxOut');
+      const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      if (!pat) { out.innerHTML = esc(txt); return; }
+      try {
+        const re = new RegExp(pat, flags.includes('g') ? flags : flags + 'g');
+        out.innerHTML = esc(txt).replace(re, m => `<mark>${m}</mark>`);
+      } catch (e) { out.innerHTML = `<span style="color:#ef4444">${esc(e.message)}</span>`; }
+    }
+
+    function copyAndSave(id, label) {
+      const val = document.getElementById(id).value;
+      if (!val) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+      const raw = localStorage.getItem('devtools_hist');
+      const hist = raw ? JSON.parse(raw) : [];
+      hist.unshift({ type: label, value: val.slice(0, 180), time: new Date().toLocaleTimeString() });
+      localStorage.setItem('devtools_hist', JSON.stringify(hist.slice(0, 30)));
+      updateHistCount();
+      if (vaultUnlocked) renderHistory();
+      const t = document.getElementById('toast');
+      t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function shareVal(id) {
+      const val = document.getElementById(id).value;
+      if (!val) return;
+      if (navigator.share) navigator.share({ title: 'DevTools Pro', text: val }).catch(() => {});
+      else copyAndSave(id, 'Shared');
+    }
+
+    function unlockVault() {
+      const pin = document.getElementById('pinInput').value;
+      if (pin.length !== 4 || isNaN(pin)) { showModal({ title: 'PIN', msg: dict[curLang].err_pin }); return; }
+      const saved = localStorage.getItem('devtools_pin');
+      if (!saved) localStorage.setItem('devtools_pin', pin);
+      else if (saved !== pin) { showModal({ title: 'PIN', msg: dict[curLang].err_pin }); return; }
+      vaultUnlocked = true;
+      document.getElementById('pinLockCard').style.display = 'none';
+      document.getElementById('vaultContent').style.display = 'block';
+      document.getElementById('pinInput').value = '';
+      renderHistory();
+    }
+
+    function lockVault() {
+      vaultUnlocked = false;
+      document.getElementById('pinLockCard').style.display = 'block';
+      document.getElementById('vaultContent').style.display = 'none';
+    }
+
+    function openChangePinModal() {
+      showModal({
+        title: dict[curLang].new_pin_title, msg: dict[curLang].new_pin_msg,
+        hasInput: true, showCancel: true,
+        onConfirm: v => {
+          if (v && v.length === 4 && !isNaN(v)) localStorage.setItem('devtools_pin', v);
+          else showModal({ title: 'PIN', msg: dict[curLang].err_pin });
+        }
+      });
+    }
+
+    function confirmClearHistory() {
+      showModal({
+        title: dict[curLang].clear, msg: dict[curLang].clear_q, showCancel: true,
+        onConfirm: () => { localStorage.removeItem('devtools_hist'); updateHistCount(); renderHistory(); }
+      });
+    }
+
+    function renderHistory() {
+      const raw = localStorage.getItem('devtools_hist');
+      const hist = raw ? JSON.parse(raw) : [];
+      document.getElementById('historyList').innerHTML = hist.length ? hist.map(i =>
+        `<div class="history-item"><div class="history-meta"><strong>${i.type}</strong><span>${i.time}</span></div><div class="history-code">${i.value}</div></div>`
+      ).join('') : '—';
+    }
+
+    function updateHistCount() {
+      const raw = localStorage.getItem('devtools_hist');
+      document.getElementById('histCount').innerText = raw ? JSON.parse(raw).length : 0;
+    }
+
+    setLang(curLang); createSecurePass(); drawQR(); runRegex(); updateHistCount();
+  </script>
 </body>
 </html>

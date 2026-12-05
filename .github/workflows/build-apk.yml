@@ -30,7 +30,7 @@ jobs:
         if: ${{ 'debug' != 'debug' }}
         run: |
           if [ ! -f app/release.keystore ]; then
-            keytool -genkeypair -v -keystore app/release.keystore -alias "releasekey" -keyalg RSA -keysize 2048 -validity 10000 -storepass "apkstudio123" -keypass "apkstudio123" -dname "CN=DevTools Pro, OU=Mobile, O=APKStudio, L=Cloud, S=Cloud, C=US"
+            keytool -genkeypair -v -keystore app/release.keystore -alias "releasekey" -keyalg RSA -keysize 2048 -validity 10000 -storepass "apkstudio123" -keypass "apkstudio123" -dname "CN=Devtools Pro, OU=Mobile, O=APKStudio, L=Cloud, S=Cloud, C=US"
           fi
 
       - name: Build Debug APK
@@ -38,35 +38,35 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/DevToolsPro_v1.0.0.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/DevtoolsPro_v1.0.0.apk"
 
       - name: Build Signed Release APK
         if: ${{ 'debug' == 'release' }}
         run: |
           gradle assembleRelease --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/DevToolsPro_v1.0.0.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/DevtoolsPro_v1.0.0.apk"
 
       - name: Build Play Store AAB + Signed APK
         if: ${{ 'debug' == 'aab' }}
         run: |
           gradle bundleRelease assembleRelease --no-daemon
           mkdir -p dist
-          cp app/build/outputs/bundle/release/app-release.aab "dist/DevToolsPro_v1.0.0.aab"
-          cp app/build/outputs/apk/release/app-release.apk "dist/DevToolsPro_v1.0.0.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/DevtoolsPro_v1.0.0.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/DevtoolsPro_v1.0.0.apk"
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: app_1796418159895-build
+          name: app_1796475626592-build
           path: dist/*
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-1-159895
-          name: "DevTools Pro v1.0.0"
+          tag_name: v1.0.0-1-626592
+          name: "Devtools Pro v1.0.0"
           body: |
             Built automatically with APK Studio Pro v27.
-            <!--APKSTUDIO_META:{"appId":"app_1796418159895","appName":"DevTools Pro","packageId":"com.devtools.pro","versionName":"1.0.0","versionCode":1,"apkFileName":"DevToolsPro_v1.0.0.apk","aabFileName":"DevToolsPro_v1.0.0.aab","buildFormat":"debug","themeColor":"#6366f1","iconSymbol":"letter","gradStyle":"radial","orientation":"portrait","sourceLang":"html","templateKey":"bridge","enableSplash":true,"splashShowLogo":true,"splashBgColor":"#070b14","splashDuration":"1.0s","splashAnimation":"slide","splashTagline":"","splashShowSpinner":true,"enablePullToRefresh":false,"enableOfflinePage":false,"enableWebPerms":false,"enableExternalLinks":false,"enableStatusBarColor":true,"enableFlagSecure":false,"fullScreen":false,"allowInternet":true,"enableActivationLock":false,"activationPin":"PRO-2026","activationTitle":"Activate Licensed App","activationMessage":"Enter activation key provided by the developer to unlock.","enableSupportBtn":false,"supportLabel":"Support","supportUrl":"https://wa.me/1234567890","enableCheckoutBtn":false,"checkoutLabel":"Upgrade / Buy","checkoutUrl":"https://gumroad.com/","enableQrScanner":false,"enableOtaConfig":false,"otaConfigUrl":"","enableMediaEngine":false,"enableBgService":false,"enableTflite":false}-->
+            <!--APKSTUDIO_META:{"appId":"app_1796475626592","appName":"Devtools Pro","packageId":"com.devtools.pro","versionName":"1.0.0","versionCode":1,"apkFileName":"DevtoolsPro_v1.0.0.apk","aabFileName":"DevtoolsPro_v1.0.0.aab","buildFormat":"debug","themeColor":"#6366f1","iconSymbol":"letter","gradStyle":"diagonal","orientation":"portrait","sourceLang":"html","templateKey":"quran","enableSplash":true,"splashShowLogo":true,"splashBgColor":"#070b14","splashDuration":"1.0s","splashAnimation":"fade","splashTagline":"","splashShowSpinner":false,"enablePullToRefresh":false,"enableOfflinePage":false,"enableWebPerms":false,"enableExternalLinks":false,"enableStatusBarColor":true,"enableFlagSecure":false,"fullScreen":false,"allowInternet":true,"enableActivationLock":false,"activationPin":"PRO-2026","activationTitle":"Activate Licensed App","activationMessage":"Enter activation key provided by the developer to unlock.","enableSupportBtn":false,"supportLabel":"Support","supportUrl":"https://wa.me/1234567890","enableCheckoutBtn":false,"checkoutLabel":"Upgrade / Buy","checkoutUrl":"https://gumroad.com/","enableQrScanner":false,"enableOtaConfig":false,"otaConfigUrl":"","enableMediaEngine":false,"enableBgService":false,"enableTflite":false}-->
           files: dist/*

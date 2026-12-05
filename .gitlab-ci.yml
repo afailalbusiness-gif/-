@@ -3,7 +3,7 @@ stages:
 
 android_apk_build:
   stage: build
-  image: ghcr.io/cirruslabs/android-sdk:34
+  image: ghcr.io/cirruslabs/android-sdk:35
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates gnupg unzip
     
@@ -14,9 +14,9 @@ android_apk_build:
     
     - mkdir -p dist
     - gradle assembleDebug --no-daemon
-    - cp app/build/outputs/apk/debug/app-debug.apk "dist/DevToolsPro_v1.0.0.apk"
+    - cp app/build/outputs/apk/debug/app-debug.apk "dist/DevtoolsPro_v1.0.0.apk"
   artifacts:
-    name: "app_1796418159895-v1.0.0"
+    name: "app_1796475626592-v1.0.0"
     paths:
       - dist/*
     expire_in: 30 days

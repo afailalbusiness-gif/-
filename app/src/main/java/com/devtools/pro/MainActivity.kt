@@ -51,6 +51,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
 import androidx.core.app.ActivityCompat
@@ -112,7 +113,7 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !pm.isIgnoringBatteryOptimizations(packageName)) {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + packageName)))
             }
-            BackgroundExecutionService.start(this, "App Running in Background", "Active timers & audio keep running")
+            BackgroundExecutionService.start(this, "Devtools Pro Running", "Active timers & audio keep running")
         } catch (_: Exception) {}
         
         
@@ -214,7 +215,23 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPermissionRequest(request: PermissionRequest?) {
                 if (request == null) return
-                request.deny()
+                val needed = mutableListOf<String>()
+                
+                if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    needed.add(Manifest.permission.RECORD_AUDIO)
+                }
+                val allowAudioOnly = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                if (allowAudioOnly) {
+                    if (needed.isEmpty()) {
+                        runOnUiThread { request.grant(request.resources) }
+                    } else {
+                        pendingWebPerm = request
+                        ActivityCompat.requestPermissions(this@MainActivity, needed.toTypedArray(), REQ_WEB_PERMS)
+                    }
+                } else {
+                    request.deny()
+                }
             }
 
             override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
@@ -270,12 +287,11 @@ class MainActivity : AppCompatActivity() {
         }
         val logoSize = (112 * resources.displayMetrics.density).toInt()
         val iv = ImageView(this).apply { setImageResource(applicationInfo.icon.takeIf { it != 0 } ?: R.mipmap.ic_launcher) }
-        iv.translationY = 72f; iv.alpha = 0f
-        iv.animate().translationY(0f).alpha(1f).setDuration(480L).start()
+        iv.alpha = 0f
+        iv.animate().alpha(1f).setDuration(450L).start()
         splashBox.addView(iv, LinearLayout.LayoutParams(logoSize, logoSize))
         
-        val pb = ProgressBar(this).apply { isIndeterminate = true }
-        splashBox.addView(pb, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = 36 })
+        
         splashView = splashBox
         rootFrame.addView(splashBox, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         mainHandler.postDelayed({ dismissSplash() }, 1000L)
@@ -285,6 +301,20 @@ class MainActivity : AppCompatActivity() {
         
 
         setContentView(rootFrame)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("(function(){try{return typeof window.__handleNativeBack==='function'?Boolean(window.__handleNativeBack()):false;}catch(e){return false;}})()") { res ->
+                    if (res == "true") return@evaluateJavascript
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
         webView.loadUrl(entryUrl)
         
         
@@ -320,7 +350,7 @@ class MainActivity : AppCompatActivity() {
                             val nMsg = obj.optString("noticeMessage", "")
                             if (nTitle.isNotBlank() || nMsg.isNotBlank()) {
                                 AlertDialog.Builder(this@MainActivity)
-                                    .setTitle(nTitle.ifBlank { "DevTools Pro" })
+                                    .setTitle(nTitle.ifBlank { "Devtools Pro" })
                                     .setMessage(nMsg)
                                     .setPositiveButton(android.R.string.ok, null)
                                     .show()
@@ -571,14 +601,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
-            webView.goBack()
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
-    }
-
     override fun onDestroy() {
         webView.destroy()
         super.onDestroy()
@@ -587,7 +609,7 @@ class MainActivity : AppCompatActivity() {
     inner class JsBridge {
         @JavascriptInterface
         fun getCapabilities(): String = JSONObject()
-            .put("localNotifications", false)
+            .put("localNotifications", true)
             .put("persistentBackground", true)
             .put("activationLock", false)
             .put("supportButton", false)
@@ -625,7 +647,20 @@ class MainActivity : AppCompatActivity() {
             emitBridgeResult(callbackId, JSONObject().put("ok", false).put("code", "DISABLED").toString())
         }
 
-        
+        @JavascriptInterface
+        fun showNotification(id: Int, title: String, message: String, bigText: String?) {
+            LocalNotificationHelper.showNotification(this@MainActivity, id, title, message, bigText)
+        }
+
+        @JavascriptInterface
+        fun scheduleNotification(id: Int, title: String, message: String, delaySeconds: Long) {
+            LocalNotificationHelper.scheduleNotification(this@MainActivity, id, title, message, delaySeconds)
+        }
+
+        @JavascriptInterface
+        fun cancelNotification(id: Int) {
+            LocalNotificationHelper.cancelNotification(this@MainActivity, id)
+        }
 
         @JavascriptInterface
         fun startBackgroundMode(title: String?, text: String?) {
