@@ -1,0 +1,72 @@
+name: Build Android APK & AAB
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Prepare Signing Keystore
+        if: ${{ 'debug' != 'debug' }}
+        run: |
+          if [ ! -f app/release.keystore ]; then
+            keytool -genkeypair -v -keystore app/release.keystore -alias "releasekey" -keyalg RSA -keysize 2048 -validity 10000 -storepass "apkstudio123" -keypass "apkstudio123" -dname "CN=DevTools Pro, OU=Mobile, O=APKStudio, L=Cloud, S=Cloud, C=US"
+          fi
+
+      - name: Build Debug APK
+        if: ${{ 'debug' == 'debug' }}
+        run: |
+          gradle assembleDebug --no-daemon
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/DevToolsPro_v1.0.0.apk"
+
+      - name: Build Signed Release APK
+        if: ${{ 'debug' == 'release' }}
+        run: |
+          gradle assembleRelease --no-daemon
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/DevToolsPro_v1.0.0.apk"
+
+      - name: Build Play Store AAB + Signed APK
+        if: ${{ 'debug' == 'aab' }}
+        run: |
+          gradle bundleRelease assembleRelease --no-daemon
+          mkdir -p dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/DevToolsPro_v1.0.0.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/DevToolsPro_v1.0.0.apk"
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: app_1796418159895-build
+          path: dist/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-1-159895
+          name: "DevTools Pro v1.0.0"
+          body: |
+            Built automatically with APK Studio Pro v27.
+            <!--APKSTUDIO_META:{"appId":"app_1796418159895","appName":"DevTools Pro","packageId":"com.devtools.pro","versionName":"1.0.0","versionCode":1,"apkFileName":"DevToolsPro_v1.0.0.apk","aabFileName":"DevToolsPro_v1.0.0.aab","buildFormat":"debug","themeColor":"#6366f1","iconSymbol":"letter","gradStyle":"radial","orientation":"portrait","sourceLang":"html","templateKey":"bridge","enableSplash":true,"splashShowLogo":true,"splashBgColor":"#070b14","splashDuration":"1.0s","splashAnimation":"slide","splashTagline":"","splashShowSpinner":true,"enablePullToRefresh":false,"enableOfflinePage":false,"enableWebPerms":false,"enableExternalLinks":false,"enableStatusBarColor":true,"enableFlagSecure":false,"fullScreen":false,"allowInternet":true,"enableActivationLock":false,"activationPin":"PRO-2026","activationTitle":"Activate Licensed App","activationMessage":"Enter activation key provided by the developer to unlock.","enableSupportBtn":false,"supportLabel":"Support","supportUrl":"https://wa.me/1234567890","enableCheckoutBtn":false,"checkoutLabel":"Upgrade / Buy","checkoutUrl":"https://gumroad.com/","enableQrScanner":false,"enableOtaConfig":false,"otaConfigUrl":"","enableMediaEngine":false,"enableBgService":false,"enableTflite":false}-->
+          files: dist/*

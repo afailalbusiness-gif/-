@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevTools Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#07090e;color:#f1f5f9;padding-bottom:24px}
+header{padding:12px 16px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;background:#0b0f19}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px;border-bottom:1px solid #1e293b}
+.tab{padding:8px 4px;border-radius:8px;background:#0e131f;color:#94a3b8;border:1px solid #1e293b;font-size:11px;font-weight:700;cursor:pointer}
+.tab:last-child{grid-column:span 2}.tab.active{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;border:none}
+main{padding:12px 14px;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.p{display:none;flex-direction:column;gap:10px}.p.active{display:flex}
+.c{background:#0e131f;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase}
+textarea,input{width:100%;background:#07090e;color:#e2e8f0;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:monospace;font-size:12px}
+.r{display:flex;gap:6px}.b{flex:1;height:36px;border-radius:8px;border:none;font-weight:700;font-size:12px;cursor:pointer;background:#1e293b;color:#fff}
+.bp{background:linear-gradient(135deg,#6366f1,#06b6d4)}
+.o{background:#07090e;border:1px solid #1e293b;border-left:3px solid #06b6d4;border-radius:8px;padding:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;color:#34d399;min-height:36px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.st div{background:#07090e;border:1px solid #1e293b;border-radius:8px;padding:6px}.st b{display:block;color:#22d3ee;font-size:13px}
+.hi{display:flex;justify-content:space-between;background:#07090e;padding:6px 8px;border-radius:6px;font-size:11px;font-family:monospace}
+</style>
+</head>
+<body>
+<header><b>&lt;/&gt; DevTools Pro</b><span style="color:#22d3ee;font-size:11px;font-weight:700">PRO v2.1</span></header>
+<nav class="tabs">
+  <button class="tab active" data-t="0">{ } JSON</button><button class="tab" data-t="1">Base64</button><button class="tab" data-t="2">JWT</button><button class="tab" data-t="3">SHA-256</button>
+  <button class="tab" data-t="4">UUID/Pass</button><button class="tab" data-t="5">Regex</button><button class="tab" data-t="6">Colors HEX / RGB</button>
+</nav>
+<main>
+  <div class="p active" id="p0"><div class="c"><label>JSON Formatter</label><textarea id="ji" rows="4" oninput="st(this.value)">{"app":"DevTools Pro","tools":7}</textarea><div class="r"><button class="b bp" onclick="fj(2)">Format</button><button class="b" onclick="fj(0)">Minify</button><button class="b" onclick="cp($('ji').value)">Copy</button></div><div id="js" class="o">Ready</div></div></div>
+  <div class="p" id="p1"><div class="c"><label>Base64 & URL</label><textarea id="ei" rows="3" oninput="st(this.value)">DevTools</textarea><div class="r"><button class="b bp" onclick="ec(1)">B64+</button><button class="b" onclick="ec(2)">B64-</button><button class="b" onclick="ec(3)">URL+</button><button class="b" onclick="ec(4)">URL-</button></div><div id="eo" class="o"></div><button class="b" onclick="cp($('eo').textContent)">Copy</button></div></div>
+  <div class="p" id="p2"><div class="c"><label>JWT Decoder</label><textarea id="ti" rows="3" oninput="st(this.value)">eyJhbGciOiJIUzI1NiJ9.eyJhcHAiOiJEZXZUb29scyJ9.sig</textarea><button class="b bp" onclick="jw()">Decode</button><div id="to" class="o"></div><button class="b" onclick="cp($('to').textContent)">Copy</button></div></div>
+  <div class="p" id="p3"><div class="c"><label>SHA-256 Hash</label><textarea id="hi" rows="3" oninput="hs()">DevTools Pro</textarea><div id="ho" class="o"></div><button class="b" onclick="cp($('ho').textContent)">Copy</button></div></div>
+  <div class="p" id="p4"><div class="c"><label>UUID & Password</label><div id="uo" class="o"></div><div class="r"><button class="b bp" onclick="gu()">New UUID</button><button class="b" onclick="cp($('uo').textContent)">Copy</button></div><div id="po" class="o"></div><div class="r"><button class="b bp" onclick="gp()">New Pass</button><button class="b" onclick="cp($('po').textContent)">Copy</button></div></div></div>
+  <div class="p" id="p5"><div class="c"><label>Regex Tester</label><input id="rp" value="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}" oninput="rr()"><textarea id="rt" rows="3" oninput="rr()">dev@studio.io</textarea><div id="ro" class="o"></div></div></div>
+  <div class="p" id="p6"><div class="c"><label>HEX to RGB</label><div class="r"><input type="color" id="ck" value="#6366f1" style="width:50px;height:36px;padding:0" oninput="sc(this.value)"><input id="cx" value="#6366f1" oninput="sc(this.value)"></div><div id="co" class="o">rgb(99, 102, 241)</div><button class="b" onclick="cp($('co').textContent)">Copy</button></div></div>
+  <div class="c"><label>Live Inspector</label><div class="st"><div><b id="s1">0</b><span style="font-size:9px">CHARS</span></div><div><b id="s2">0</b><span style="font-size:9px">WORDS</span></div><div><b id="s3">0 B</b><span style="font-size:9px">BYTES</span></div></div></div>
+  <div class="c"><label>Recent Copied History</label><div id="hl" style="display:flex;flex-direction:column;gap:5px;color:#94a3b8;font-size:11px">Nothing copied yet</div></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);let h=[];
+const st=v=>{$('s1').textContent=v.length;$('s2').textContent=v.trim()?v.trim().split(' ').filter(Boolean).length:0;$('s3').textContent=v.length+' B'};
+const cp=x=>{if(!x||x==='Ready')return;if(navigator.clipboard)navigator.clipboard.writeText(x).catch(()=>{});else{const t=document.createElement('textarea');t.value=x;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}h=[x,...h.filter(y=>y!==x)].slice(0,3);$('hl').innerHTML=h.map(v=>'<div class="hi"><span>'+v.slice(0,30).replace(/</g,'&lt;')+'</span><b style="color:#22d3ee">Copied</b></div>').join('')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.p').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('p'+b.dataset.t).classList.add('active')});
+const fj=s=>{try{const r=JSON.stringify(JSON.parse($('ji').value),null,s);$('ji').value=r;$('js').textContent='Valid JSON';st(r)}catch(e){$('js').textContent=e.message}};
+const ec=m=>{const v=$('ei').value;try{const r=m==1?btoa(unescape(encodeURIComponent(v))):m==2?decodeURIComponent(escape(atob(v))):m==3?encodeURIComponent(v):decodeURIComponent(v);$('eo').textContent=r;st(r)}catch(e){$('eo').textContent='Error'}};
+const jw=()=>{const p=$('ti').value.split('.');try{$('to').textContent=JSON.stringify({h:JSON.parse(atob(p)),p:JSON.parse(atob(p))},null,2)}catch(e){$('to').textContent='Invalid JWT'}};
+const hs=async()=>{const d=new TextEncoder().encode($('hi').value);$('ho').textContent=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',d))).map(b=>b.toString(16).padStart(2,'0')).join('')};
+const gu=()=>{$('uo').textContent=crypto.randomUUID?crypto.randomUUID():Date.now()};
+const gp=()=>{$('po').textContent=Array.from(crypto.getRandomValues(new Uint32Array(16)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'[x%61]).join('')};
+const rr=()=>{try{$('ro').textContent=($('rt').value.match(new RegExp($('rp').value,'gi'))||[]).join(', ')||'No match'}catch(e){$('ro').textContent=e.message}};
+const sc=v=>{if(v.length==7){$('ck').value=$('cx').value=v;const n=parseInt(v.slice(1),16);$('co').textContent='rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')'}};
+gu();gp();rr();hs();
+</script>
+</body>
+</html>
