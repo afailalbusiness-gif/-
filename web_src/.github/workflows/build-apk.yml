@@ -1,0 +1,241 @@
+name: Build Clean Production APK & Play Store AAB
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install & Sanitize Source
+        run: |
+          npm install --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps
+          python3 - << 'EOF'
+          import glob, re
+          ar_s = "\u0645\u0634\u0627\u0631\u0643\u0629 \u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u0647\u0627\u062a\u0641"
+          for f in glob.glob("src/**/*.tsx", recursive=True):
+              t = open(f, encoding="utf-8").read()
+              t = re.sub(r"\b([a-zA-Z0-9_$.]+)\.toLowerCase\(\)", r"(\1 || '').toLowerCase()", t)
+              m = re.search(r"^[ \t]*const\s+\[vaultOpen[^\n]+\n", t, re.M)
+              if m and "function App" in t:
+                  ln = m.group(0)
+                  t = re.sub(r"(export\s+default\s+function\s+App\s*\([^)]*\)\s*\{)", r"\1\n" + ln, t.replace(ln, "", 1), count=1)
+              if (ar_s in t or "Share Device Apps" in t or "getInstalledApps" in t) and "App.tsx" not in f:
+                  t = "export default function Removed(){ return null; }\n"
+              open(f, "w", encoding="utf-8").write(t)
+          EOF
+          npm run build
+      - name: Apply CSS Patch
+        run: |
+          python3 - << 'EOF'
+          p = "dist/index.html"
+          html = open(p, encoding="utf-8").read()
+          css = r"""<style>
+          html,body{overscroll-behavior-y:none}
+          header,nav.sticky,.sticky.top-0{padding:max(env(safe-area-inset-top,14px),14px) 8px 6px!important}
+          header>div,.sticky.top-0>div{gap:5px!important;flex-wrap:nowrap!important}
+          header button,.sticky.top-0 button{padding-left:6px!important;padding-right:6px!important;flex-shrink:0!important}
+          .fixed,[role="dialog"],[aria-modal="true"]{overscroll-behavior:contain}
+          body.modal-scroll-locked{overflow:hidden!important;touch-action:none}
+          body.modal-scroll-locked .fixed,body.modal-scroll-locked [role="dialog"],body.modal-scroll-locked [aria-modal="true"]{touch-action:pan-y;overscroll-behavior:contain}
+          .cm-collapsed-box{display:none!important}
+          .cm-toggle-row{display:flex;align-items:center;gap:6px;width:100%;margin:8px 0 6px}
+          .cm-toggle-bar{display:flex;align-items:center;justify-content:space-between;flex:1;padding:11px 14px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(15,23,54,.78);color:#e2e8f0;font-size:13px;font-weight:600;cursor:pointer}
+          .cm-vault-btn{display:flex;align-items:center;gap:5px;padding:11px 12px;border-radius:12px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.14);color:#6ee7b7;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+          .code-vault-drawer{background:rgba(11,18,42,.96);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;margin-bottom:10px;color:#f1f5f9}
+          .code-vault-drawer input,.code-vault-drawer textarea{width:100%;background:rgba(15,23,54,.9);border:1px solid rgba(148,163,184,.25);border-radius:9px;padding:8px 10px;color:#f8fafc;font-size:12px;margin-bottom:7px}
+          .code-vault-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:9px;background:rgba(30,41,59,.65);border:1px solid rgba(148,163,184,.15);margin-top:6px;font-size:12px}
+          .preview-compact-toolbar{margin:2px 0 6px!important;padding:4px 0!important;gap:6px!important}
+          .preview-phone-shell{max-height:calc(100vh - 168px)!important;height:calc(100vh - 168px)!important;width:min(350px,92vw)!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+          .preview-phone-shell iframe,.preview-phone-shell>div:last-child{flex:1 1 auto!important;height:100%!important;overflow-y:auto!important}
+          body.preview-fullscreen-active header,body.preview-fullscreen-active nav{display:none!important}
+          .preview-phone-shell.is-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;border:none!important;z-index:99998!important;margin:0!important}
+          #exit-preview-fs-btn{position:fixed;top:max(env(safe-area-inset-top,14px),14px);left:14px;z-index:99999;background:rgba(15,23,54,.88);color:#f8fafc;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;display:none;align-items:center;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+          body.preview-fullscreen-active #exit-preview-fs-btn{display:flex}
+          .pro-svg-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0}
+          </style></head>"""
+          open(p, "w", encoding="utf-8").write(html.replace("</head>", css, 1))
+          EOF
+      - name: Apply JS Logic Patch
+        run: |
+          python3 - << 'EOF'
+          p = "dist/index.html"
+          html = open(p, encoding="utf-8").read()
+          js = r"""<script>
+          (function(){
+          var VK='apk_studio_saved_snippets_v1',T={fs:'\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629',ex:'\u2715 \u062E\u0631\u0648\u062C',cm:'\u0645\u062D\u0631\u0631 \u0627\u0644\u0643\u0648\u062F',fd:'\u0637\u064A \u25B2',uf:'\u0641\u062A\u062D \u2304',vl:'\u0627\u0644\u0623\u0643\u0648\u0627\u062F \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629',cp:'\u0642\u062F\u0631\u0627\u062A \u0627\u0644\u0623\u0646\u062F\u0631\u0648\u064A\u062F',sv:'+ \u062D\u0641\u0638 \u0627\u0644\u0643\u0648\u062F',us:'\u0625\u062F\u0631\u0627\u062C',cy:'\u0646\u0633\u062E',np:'\u0627\u0633\u0645 \u0627\u0644\u0643\u0648\u062F...',kp:'\u0627\u0644\u0635\u0642 \u0627\u0644\u0643\u0648\u062F \u0623\u0648 \u0627\u062A\u0631\u0643\u0647 \u0641\u0627\u0631\u063A\u0627 \u0644\u062D\u0641\u0638 \u0627\u0644\u0645\u062D\u0631\u0631...'};
+          function getS(){try{return JSON.parse(localStorage.getItem(VK)||'[]')}catch(e){return[]}}
+          function savS(l){localStorage.setItem(VK,JSON.stringify(l))}
+          function getC(){var c=document.querySelector('.cm-content');if(c&&c.innerText.trim())return c.innerText;var t=document.querySelector('textarea');return t?t.value:''}
+          function setC(v){var c=document.querySelector('.cm-content');if(c){c.focus();document.execCommand('selectAll',false,null);document.execCommand('insertText',false,v)}var t=document.querySelector('textarea');if(t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,v);t.dispatchEvent(new Event('input',{bubbles:true}))}}
+          function ic(d,f){return '<svg class="pro-svg-icon" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="'+(f?'none':'currentColor')+'" stroke-width="2">'+d+'</svg>'}
+          var sm={'\uD83D\uDCAC':ic('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),'\uD83D\uDCDE':ic('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),'\uD83D\uDCF1':ic('<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'),'\uD83C\uDF10':ic('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>'),'\u2B50':ic('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',1),'\uD83D\uDED2':ic('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'),'\uD83D\uDCCD':ic('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>')};
+          var rx=new RegExp(Object.keys(sm).join('|'),'g');
+          function repE(doc){if(!doc||!doc.body)return;var w=doc.createTreeWalker(doc.body,4,null,false),ns=[],n;while((n=w.nextNode())){if(rx.test(n.nodeValue))ns.push(n);rx.lastIndex=0}ns.forEach(function(tn){var sp=doc.createElement('span');sp.innerHTML=tn.nodeValue.replace(rx,function(m){return sm[m]||m});tn.parentNode.replaceChild(sp,tn)})}
+          var lm={English:'EN',French:'FR',Spanish:'ES',German:'DE',Turkish:'TR',Portuguese:'PT',Russian:'RU',Italian:'IT',Arabic:'AR',Hindi:'HI',Chinese:'ZH',Japanese:'JA',Korean:'KO'};
+          function cLang(){var h=document.querySelector('header,.sticky.top-0');if(!h)return;h.querySelectorAll('button').forEach(function(b){var w=document.createTreeWalker(b,4,null,false),n;while((n=w.nextNode())){var v=n.nodeValue.trim(),c=lm[v];if(!c&&v.length>2){if(/[\u0600-\u06FF]/.test(v))c='AR';else if(/[\u4E00-\u9FFF]/.test(v))c='ZH';else if(/[\u3040-\u30FF]/.test(v))c='JA';else if(/[\uAC00-\uD7AF]/.test(v))c='KO';else if(/[\u0400-\u04FF]/.test(v))c='RU'}if(c){n.nodeValue=c;b.style.fontWeight='700';b.style.fontSize='12px'}}})}
+          function sPrev(){var sb=Array.from(document.querySelectorAll('button')).find(function(b){return(b.textContent||'').indexOf('Splash')!==-1});if(!sb)return;var tb=sb.parentElement;if(tb)tb.classList.add('preview-compact-toolbar');var ifr=document.querySelector('iframe'),sh=ifr?ifr.closest('div[class*="rounded-"]'):Array.from(document.querySelectorAll('div[class*="rounded-"]')).find(function(d){return d.offsetHeight>350});if(sh){sh.classList.add('preview-phone-shell');var inn=sh.querySelector('div[class*="overflow-y-auto"],div[class*="flex-1"]');if(inn)inn.style.zoom=document.body.classList.contains('preview-fullscreen-active')?'1':'0.84'}if(ifr){try{var id=ifr.contentDocument||ifr.contentWindow.document;if(id&&id.head&&!id.getElementById('pf')){var st=id.createElement('style');st.id='pf';st.textContent='html,body{zoom:.84;overflow-x:hidden!important}.pro-svg-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}';id.head.appendChild(st)}repE(id)}catch(e){}}if(tb&&!tb.dataset.fs&&sh){tb.dataset.fs='1';var fb=document.createElement('button');fb.type='button';fb.className=sb.className;fb.innerHTML=ic('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>')+'<span>'+T.fs+'</span>';fb.onclick=function(){sh.classList.add('is-fullscreen');document.body.classList.add('preview-fullscreen-active')};tb.appendChild(fb)}if(!document.getElementById('exit-preview-fs-btn')){var eb=document.createElement('button');eb.id='exit-preview-fs-btn';eb.type='button';eb.textContent=T.ex;eb.onclick=function(){var s=document.querySelector('.preview-phone-shell');if(s)s.classList.remove('is-fullscreen');document.body.classList.remove('preview-fullscreen-active')};document.body.appendChild(eb)}}
+          function sCM(){document.querySelectorAll('.cm-editor').forEach(function(ed){var w=ed.parentElement||ed;if(w.dataset.ci)return;w.dataset.ci='1';var op=false;w.classList.add('cm-collapsed-box');var r=document.createElement('div');r.className='cm-toggle-row';var b=document.createElement('button');b.type='button';b.className='cm-toggle-bar';var vb=document.createElement('button');vb.type='button';vb.className='cm-vault-btn';vb.innerHTML=ic('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>')+'<span>'+T.vl+'</span>';var dr=document.createElement('div');dr.className='code-vault-drawer';dr.style.display='none';function rb(){b.innerHTML='<span>&lt;/&gt; '+T.cm+'</span><span>'+(op?T.fd:T.uf)+'</span>'}function rv(){var l=getS();dr.innerHTML='<input id="cvt" placeholder="'+T.np+'"/><textarea id="cvc" rows="3" placeholder="'+T.kp+'"></textarea><button type="button" id="cvs" style="width:100%;background:#10b981;color:#052e16;font-weight:700;border:none;border-radius:8px;padding:7px;font-size:12px">'+T.sv+'</button>'+l.map(function(it,i){return '<div class="code-vault-item"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+it.t+'</span><div style="display:flex;gap:4px"><button type="button" data-a="u" data-i="'+i+'" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px">'+T.us+'</button><button type="button" data-a="c" data-i="'+i+'" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px">'+T.cy+'</button><button type="button" data-a="d" data-i="'+i+'" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:11px">X</button></div></div>'}).join('');dr.querySelector('#cvs').onclick=function(){var t=(dr.querySelector('#cvt').value||'').trim()||('Code #'+(l.length+1)),c=(dr.querySelector('#cvc').value||'').trim()||getC().trim();if(!c)return;l.unshift({t:t,c:c});savS(l);rv()};dr.querySelectorAll('button[data-a]').forEach(function(x){x.onclick=function(){var i=+x.dataset.i,a=x.dataset.a;if(a==='u'){setC(l[i].c);op=true;w.classList.remove('cm-collapsed-box');rb()}else if(a==='c'&&navigator.clipboard)navigator.clipboard.writeText(l[i].c);else if(a==='d'){l.splice(i,1);savS(l);rv()}}})}rb();b.onclick=function(){op=!op;w.classList.toggle('cm-collapsed-box',!op);rb()};vb.onclick=function(){var s=dr.style.display==='none';dr.style.display=s?'block':'none';if(s)rv()};r.appendChild(b);r.appendChild(vb);w.parentNode.insertBefore(r,w);w.parentNode.insertBefore(dr,w)})}
+          function sCap(){document.querySelectorAll('h2,h3,h4,span,p,div').forEach(function(el){if(el.children.length>2)return;var tx=(el.textContent||'').trim();if(tx.indexOf(T.cp)===-1&&tx.indexOf('Android Capabilities')===-1)return;var cd=el.closest('div[class*="rounded-2xl"],div[class*="rounded-xl"],section');if(!cd||cd.dataset.cp||cd.offsetHeight>700)return;cd.dataset.cp='1';var op=false;cd.classList.add('cm-collapsed-box');var b=document.createElement('button');b.type='button';b.className='cm-toggle-bar';b.style.margin='8px 0 6px';function rc(){b.innerHTML='<span>'+T.cp+'</span><span>'+(op?T.fd:T.uf)+'</span>'}rc();b.onclick=function(){op=!op;cd.classList.toggle('cm-collapsed-box',!op);rc()};cd.parentNode.insertBefore(b,cd)})}
+          function sync(){var ov=document.querySelectorAll('.fixed.inset-0,[role="dialog"],[aria-modal="true"]'),ho=Array.from(ov).some(function(el){return el.offsetParent!==null||getComputedStyle(el).display!=='none'});document.body.classList.toggle('modal-scroll-locked',ho);document.documentElement.style.overflow=ho?'hidden':'';cLang();sCM();sCap();sPrev();repE(document)}
+          new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('DOMContentLoaded',sync);setInterval(sync,500)
+          })();
+          </script></head>"""
+          open(p, "w", encoding="utf-8").write(html.replace("</head>", js, 1))
+          EOF
+      - name: Setup Android, Geometric Icon & Build APK + AAB
+        run: |
+          printf '{"appId":"com.apkstudio.pro","appName":"APK Studio Pro","webDir":"dist"}\n' > capacitor.config.json
+          npx cap add android
+          python3 - << 'EOF'
+          import os, re
+          for vp in ["android/variables.gradle", "android/app/build.gradle"]:
+              if os.path.exists(vp):
+                  t = open(vp, encoding="utf-8").read()
+                  t = re.sub(r"(compileSdkVersion\s*=?\s*)34", r"\g<1>35", t)
+                  t = re.sub(r"(targetSdkVersion\s*=?\s*)34", r"\g<1>35", t)
+                  open(vp, "w", encoding="utf-8").write(t)
+          mp = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(mp):
+              mt = open(mp, encoding="utf-8").read()
+              perm = '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+              if perm not in mt:
+                  mt = mt.replace("<application", f"    {perm}\n    <application", 1)
+                  open(mp, "w", encoding="utf-8").write(mt)
+          EOF
+          printf '\ndependencies {\n    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))\n}\n' >> android/app/build.gradle
+          pip install pillow
+          python3 - << 'EOF'
+          import os, glob
+          from PIL import Image, ImageDraw
+          img = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+          d = ImageDraw.Draw(img)
+          d.rounded_rectangle([20, 20, 1004, 1004], radius=220, fill=(15, 23, 54, 255), outline=(212, 175, 55, 255), width=24)
+          d.polygon([(512, 190), (800, 320), (740, 680), (512, 850), (284, 680), (224, 320)], fill=(20, 45, 90, 255), outline=(212, 175, 55, 255))
+          d.polygon([(512, 240), (750, 350), (698, 655), (512, 800), (326, 655), (274, 350)], fill=(16, 185, 129, 255), outline=(212, 175, 55, 255))
+          d.polygon([(512, 360), (650, 512), (512, 664), (374, 512)], fill=(212, 175, 55, 255))
+          d.polygon([(512, 420), (595, 512), (512, 604), (429, 512)], fill=(15, 23, 54, 255))
+          for folder, px in {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}.items():
+              out = f"android/app/src/main/res/{folder}"
+              os.makedirs(out, exist_ok=True)
+              r = img.resize((px, px), Image.LANCZOS)
+              r.save(f"{out}/ic_launcher.png"); r.save(f"{out}/ic_launcher_round.png"); r.save(f"{out}/ic_launcher_foreground.png")
+          for xml in glob.glob("android/app/src/main/res/mipmap-anydpi-v26/*.xml"):
+              os.remove(xml)
+          EOF
+          cat << 'EOF' > android/app/src/main/java/com/apkstudio/pro/MainActivity.java
+          package com.apkstudio.pro;
+          import android.Manifest;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+          import java.util.ArrayList;
+          import java.util.List;
+          public class MainActivity extends BridgeActivity {
+              private ValueCallback<Uri[]> cb;
+              private PermissionRequest pendingWebPerm;
+              private static final int REQ_FILE = 1001;
+              private static final int REQ_WEB_PERMS = 1002;
+              public class NativeBridge {
+                  @JavascriptInterface public String getInstalledApps() { return "[]"; }
+                  @JavascriptInterface public void shareInstalledApk(String p) {}
+                  @JavascriptInterface public void showToast(String m) { runOnUiThread(() -> Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show()); }
+              }
+              @Override public void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  WebView w = getBridge().getWebView();
+                  WebSettings s = w.getSettings();
+                  s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(true); s.setAllowContentAccess(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  w.addJavascriptInterface(new NativeBridge(), "AndroidBridge");
+                  w.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
+                          if (cb != null) cb.onReceiveValue(null);
+                          cb = c;
+                          try { startActivityForResult(p.createIntent(), REQ_FILE); return true; }
+                          catch (Exception e) { cb = null; return false; }
+                      }
+                      @Override public void onPermissionRequest(PermissionRequest request) {
+                          if (request == null) return;
+                          List<String> needed = new ArrayList<>();
+                          for (String r : request.getResources()) {
+                              if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) &&
+                                  ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                  needed.add(Manifest.permission.RECORD_AUDIO);
+                              }
+                          }
+                          if (needed.isEmpty()) {
+                              runOnUiThread(() -> request.grant(request.getResources()));
+                          } else {
+                              pendingWebPerm = request;
+                              ActivityCompat.requestPermissions(MainActivity.this, needed.toArray(new String[0]), REQ_WEB_PERMS);
+                          }
+                      }
+                  });
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override public void handleOnBackPressed() {
+                          w.evaluateJavascript("(function(){try{return typeof window.__handleNativeBack==='function'?Boolean(window.__handleNativeBack()):false;}catch(e){return false;}})()", res -> {
+                              if ("true".equals(res)) return;
+                              if (w.canGoBack()) {
+                                  w.goBack();
+                              } else {
+                                  setEnabled(false);
+                                  getOnBackPressedDispatcher().onBackPressed();
+                                  setEnabled(true);
+                              }
+                          });
+                      }
+                  });
+              }
+              @Override public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+                  super.onRequestPermissionsResult(req, perms, results);
+                  if (req == REQ_WEB_PERMS && pendingWebPerm != null) {
+                      PermissionRequest r = pendingWebPerm;
+                      pendingWebPerm = null;
+                      boolean ok = results.length > 0;
+                      for (int g : results) { if (g != PackageManager.PERMISSION_GRANTED) ok = false; }
+                      if (ok) runOnUiThread(() -> r.grant(r.getResources()));
+                      else runOnUiThread(r::deny);
+                  }
+              }
+              @Override protected void onActivityResult(int req, int res, Intent d) {
+                  if (req == REQ_FILE && cb != null) { cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d)); cb = null; }
+                  else super.onActivityResult(req, res, d);
+              }
+          }
+          EOF
+          keytool -genkeypair -v -keystore release.keystore -alias apkstudio -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=APK Studio Pro, OU=Mobile, O=Studio, L=City, S=State, C=US"
+          cd android && chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/release.keystore" -Pandroid.injected.signing.store.password="android123" -Pandroid.injected.signing.key.alias="apkstudio" -Pandroid.injected.signing.key.password="android123" --no-daemon
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p release_out
+          cp android/app/build/outputs/apk/release/app-release.apk release_out/APK-Studio-Pro-v1.0.0-Signed.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab release_out/APK-Studio-Pro-v1.0.0-GooglePlay.aab
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "APK Studio Pro (v1.0.0 - Clean Production)"
+          files: |
+            release_out/APK-Studio-Pro-v1.0.0-Signed.apk
+            release_out/APK-Studio-Pro-v1.0.0-GooglePlay.aab
+            

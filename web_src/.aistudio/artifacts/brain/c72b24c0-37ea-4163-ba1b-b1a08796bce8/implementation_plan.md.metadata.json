@@ -1,0 +1,6 @@
+{
+  "summary": "Comprehensive architectural overhaul plan for APK Studio Pro covering crash/scroll/input fixes, three-tier export workflows, dynamic Google Play readiness and Store Listing editor, complete audit and re-engineering of all 25 offline mini-app templates, vector SVG icon standardization, localization repairs, and Android 15 (SDK 35) native compliance.",
+  "updatedAt": "2026-12-05T08:07:19.500195448Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

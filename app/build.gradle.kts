@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.devtools.pro"
+    namespace = "com.studio.a672026"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.devtools.pro"
+        applicationId = "com.studio.a672026"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
@@ -41,6 +41,7 @@ dependencies {
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     
     
-    
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     
 }
