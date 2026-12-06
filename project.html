@@ -331,7 +331,7 @@
       border-color: rgba(79, 70, 229, 0.35);
     }
 
-    /* App-Style Centered Panels (Not Phone Sheets) */
+    /* App-Style Centered Panels */
     .app-overlay {
       display: none;
       position: fixed;
@@ -351,7 +351,7 @@
     .app-window {
       width: 100%;
       max-width: 580px;
-      max-height: 84dvh;
+      max-height: 86dvh;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -568,6 +568,58 @@
     .fill.ok { background: var(--success); }
     .fill.fail { background: var(--danger); }
 
+    .release-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .release-box.show {
+      display: flex;
+    }
+
+    .release-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .release-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .release-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .notif-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
     .result-banner {
       display: none;
       padding: 10px 12px;
@@ -717,7 +769,7 @@
     </nav>
   </div>
 
-  <!-- App Panel 1: Hidden Tools (No GitHub inside) -->
+  <!-- App Panel 1: Hidden Tools -->
   <div id="pocketOverlay" class="app-overlay" role="dialog" aria-modal="true" aria-labelledby="pocketTitle">
     <div class="app-window">
       <div class="window-header">
@@ -742,7 +794,6 @@
       </div>
 
       <div class="window-body">
-        <!-- Tab 1: Edit, Format, Extension & Download -->
         <div id="ptab-edit" class="pocket-section active">
           <div class="tool-grid-2">
             <button id="copyAllBtn" class="btn" type="button">
@@ -817,7 +868,6 @@
           </div>
         </div>
 
-        <!-- Tab 2: Saved Projects + Trash Bin -->
         <div id="ptab-files" class="pocket-section">
           <div class="tool-grid-3">
             <button id="newEmptyProjectBtn" class="btn btn-primary" type="button">حفظ وتفريغ</button>
@@ -846,7 +896,6 @@
           </div>
         </div>
 
-        <!-- Tab 3: Search & Replace -->
         <div id="ptab-search" class="pocket-section">
           <div class="field-group">
             <label class="field-label" for="searchInput">بحث عن كلمة أو نص</label>
@@ -871,7 +920,7 @@
     </div>
   </div>
 
-  <!-- App Panel 2: Dedicated GitHub Panel (Ordered sections, 3 fields only) -->
+  <!-- App Panel 2: Dedicated GitHub Panel -->
   <div id="githubOverlay" class="app-overlay" role="dialog" aria-modal="true" aria-labelledby="githubTitle">
     <div class="app-window">
       <div class="window-header">
@@ -890,7 +939,11 @@
       </div>
 
       <div class="window-body">
-        <!-- Section 1: Credentials & Verify/Save/Load Repos -->
+        <div class="notif-strip">
+          <span id="notifStatusText">إشعارات النظام: غير مفعلة</span>
+          <button id="enableNotifBtn" class="btn" type="button" style="min-height:32px; padding:0 9px; font-size:11.5px;">تفعيل الإشعارات</button>
+        </div>
+
         <div class="card-box">
           <span class="field-label">أولاً: بيانات الحساب والتحقق</span>
           <div class="field-group">
@@ -911,7 +964,6 @@
           </button>
         </div>
 
-        <!-- Section 2: Repository Selection & Upload -->
         <div class="card-box">
           <span class="field-label">ثانياً: اختيار المستودع والرفع</span>
           <div class="field-group">
@@ -936,9 +988,8 @@
           </button>
         </div>
 
-        <!-- Section 3: Upload & Build Progress + Result -->
         <div class="card-box">
-          <span class="field-label">ثالثاً: حالة التحميل والبناء</span>
+          <span class="field-label">ثالثاً: حالة التحميل والبناء ونسخ APK / AAB</span>
           <div class="progress-row">
             <div class="progress-head">
               <span id="uploadStageLabel">شريط التحميل والرفع: في الانتظار</span>
@@ -959,6 +1010,23 @@
             </div>
           </div>
 
+          <div id="releaseBox" class="release-box">
+            <div id="apkRow" class="release-row" style="display:none;">
+              <span id="apkLabel" class="release-name">نسخة APK جاهزة</span>
+              <div class="release-btns">
+                <button id="downloadApkBtn" class="btn btn-primary" type="button" style="min-height:34px; font-size:12px;">تنزيل التطبيق</button>
+                <button id="installApkBtn" class="btn btn-success" type="button" style="min-height:34px; font-size:12px; display:none;">تثبيت APK</button>
+              </div>
+            </div>
+
+            <div id="aabRow" class="release-row" style="display:none;">
+              <span id="aabLabel" class="release-name">نسخة AAB جاهزة</span>
+              <div class="release-btns">
+                <button id="downloadAabBtn" class="btn btn-primary" type="button" style="min-height:34px; font-size:12px;">تنزيل AAB</button>
+              </div>
+            </div>
+          </div>
+
           <div id="ghResultBanner" class="result-banner"></div>
         </div>
       </div>
@@ -969,17 +1037,23 @@
 
   <script>
     (function () {
-      const STORAGE_PROJECTS_KEY = 'codepocket_projects_v5';
-      const STORAGE_TRASH_KEY = 'codepocket_trash_v5';
-      const STORAGE_GH_KEY = 'codepocket_gh_v5';
-      const STORAGE_REPOS_KEY = 'codepocket_repos_v5';
-      const STORAGE_THEME_KEY = 'codepocket_theme_v5';
+      const STORAGE_PROJECTS_KEY = 'codepocket_projects_v8';
+      const STORAGE_TRASH_KEY = 'codepocket_trash_v8';
+      const STORAGE_GH_KEY = 'codepocket_gh_v8';
+      const STORAGE_REPOS_KEY = 'codepocket_repos_v8';
+      const STORAGE_THEME_KEY = 'codepocket_theme_v8';
 
       let savedProjects = loadArray(STORAGE_PROJECTS_KEY, []);
       let trashProjects = loadArray(STORAGE_TRASH_KEY, []);
       let activeProjectId = null;
       let lastSearchIndex = -1;
       let isBusy = false;
+      let newProjectTransferCleared = false;
+
+      let latestApkArtifact = null;
+      let latestAabArtifact = null;
+      let downloadedApkBlobUrl = null;
+      let downloadedApkFileName = 'app-release.apk';
 
       // DOM
       const rootEl = document.documentElement;
@@ -1012,6 +1086,9 @@
 
       const githubOverlay = document.getElementById('githubOverlay');
       const closeGithubBtn = document.getElementById('closeGithubBtn');
+
+      const notifStatusText = document.getElementById('notifStatusText');
+      const enableNotifBtn = document.getElementById('enableNotifBtn');
 
       const copyAllBtn = document.getElementById('copyAllBtn');
       const pasteCodeBtn = document.getElementById('pasteCodeBtn');
@@ -1050,6 +1127,16 @@
       const buildStageLabel = document.getElementById('buildStageLabel');
       const buildPercentLabel = document.getElementById('buildPercentLabel');
       const buildBarFill = document.getElementById('buildBarFill');
+
+      const releaseBox = document.getElementById('releaseBox');
+      const apkRow = document.getElementById('apkRow');
+      const apkLabel = document.getElementById('apkLabel');
+      const downloadApkBtn = document.getElementById('downloadApkBtn');
+      const installApkBtn = document.getElementById('installApkBtn');
+      const aabRow = document.getElementById('aabRow');
+      const aabLabel = document.getElementById('aabLabel');
+      const downloadAabBtn = document.getElementById('downloadAabBtn');
+
       const ghResultBanner = document.getElementById('ghResultBanner');
 
       const toastEl = document.getElementById('toast');
@@ -1061,8 +1148,53 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           toastEl.className = 'toast';
-        }, 2600);
+        }, 2800);
       }
+
+      function refreshNotifUi() {
+        if (!('Notification' in window)) {
+          notifStatusText.textContent = 'إشعارات النظام: غير مدعومة (تعمل إشعارات التطبيق)';
+          enableNotifBtn.disabled = true;
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          notifStatusText.textContent = 'إشعارات النظام: مفعلة ✓';
+          enableNotifBtn.textContent = 'مفعلة';
+          enableNotifBtn.disabled = true;
+        } else if (Notification.permission === 'denied') {
+          notifStatusText.textContent = 'إشعارات النظام: مرفوضة من المتصفح';
+          enableNotifBtn.textContent = 'مرفوضة';
+          enableNotifBtn.disabled = true;
+        } else {
+          notifStatusText.textContent = 'إشعارات النظام: غير مفعلة';
+          enableNotifBtn.textContent = 'تفعيل الإشعارات';
+          enableNotifBtn.disabled = false;
+        }
+      }
+
+      function sendAlert(title, body, type = 'info') {
+        showToast(`${title}: ${body}`, type);
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (_) {}
+      }
+
+      enableNotifBtn.addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        try {
+          await Notification.requestPermission();
+          refreshNotifUi();
+          if (Notification.permission === 'granted') {
+            sendAlert('CodePocket Pro', 'تم تفعيل الإشعارات بنجاح.', 'ok');
+          } else {
+            showToast('لم يتم منح إذن الإشعارات', 'fail');
+          }
+        } catch (_) {
+          showToast('تعذر طلب صلاحية الإشعارات', 'fail');
+        }
+      });
 
       function loadArray(key, fallback) {
         try {
@@ -1099,6 +1231,35 @@
         showToast(next === 'light' ? 'تم تفعيل الوضع النهاري' : 'تم تفعيل الوضع الليلي');
       });
 
+      function resetReleaseButtons() {
+        latestApkArtifact = null;
+        latestAabArtifact = null;
+        if (downloadedApkBlobUrl) {
+          URL.revokeObjectURL(downloadedApkBlobUrl);
+          downloadedApkBlobUrl = null;
+        }
+        releaseBox.classList.remove('show');
+        apkRow.style.display = 'none';
+        aabRow.style.display = 'none';
+        installApkBtn.style.display = 'none';
+      }
+
+      function clearPreviousBuildData() {
+        resetReleaseButtons();
+        uploadBarFill.style.width = '0%';
+        uploadBarFill.className = 'fill';
+        uploadPercentLabel.textContent = '0%';
+        uploadStageLabel.textContent = 'شريط التحميل والرفع: في الانتظار';
+
+        buildBarFill.style.width = '0%';
+        buildBarFill.className = 'fill build';
+        buildPercentLabel.textContent = '0%';
+        buildStageLabel.textContent = 'شريط البناء (Build): في الانتظار';
+
+        ghResultBanner.textContent = '';
+        ghResultBanner.className = 'result-banner';
+      }
+
       function updateStatusAndMetrics() {
         const text = codeEditor.value;
         const lines = text.split('\n').length;
@@ -1110,9 +1271,14 @@
         if (!text.trim()) {
           saveDot.className = 'dot';
           saveStatusText.textContent = 'صفحة خالية';
+          newProjectTransferCleared = false;
         } else {
           saveDot.className = 'dot unsaved';
           saveStatusText.textContent = activeProjectId ? 'قيد التعديل' : 'غير محفوظ (يحفظ تلقائياً عند الخروج)';
+          if (!activeProjectId && !newProjectTransferCleared) {
+            newProjectTransferCleared = true;
+            clearPreviousBuildData();
+          }
         }
       }
 
@@ -1126,12 +1292,14 @@
         }
       }
 
-      function resetToEmptyPage(defaultName = 'project.html') {
+      function resetToEmptyPage(defaultName = 'project.html', clearTransfer = true) {
         activeProjectId = null;
+        newProjectTransferCleared = false;
         fileNameInput.value = defaultName;
         codeEditor.value = '';
         lastSearchIndex = -1;
         syncExtensionSelect(defaultName);
+        if (clearTransfer) clearPreviousBuildData();
         updateStatusAndMetrics();
         renderProjectsAndTrash();
       }
@@ -1141,7 +1309,7 @@
         const content = codeEditor.value;
 
         if (!content.trim()) {
-          if (clearAfter) resetToEmptyPage('project.html');
+          if (clearAfter) resetToEmptyPage('project.html', true);
           if (!silent) showToast('المحتوى فارغ ولا يحتاج للحفظ', 'fail');
           return false;
         }
@@ -1162,7 +1330,7 @@
 
         persistLists();
         if (clearAfter) {
-          resetToEmptyPage('project.html');
+          resetToEmptyPage('project.html', true);
         } else {
           renderProjectsAndTrash();
           updateStatusAndMetrics();
@@ -1212,10 +1380,12 @@
             openBtn.addEventListener('click', () => {
               if (codeEditor.value.trim()) saveCurrentProject(true, false);
               activeProjectId = proj.id;
+              newProjectTransferCleared = true;
               fileNameInput.value = proj.name;
               codeEditor.value = proj.content;
               lastSearchIndex = -1;
               syncExtensionSelect(proj.name);
+              clearPreviousBuildData();
               updateStatusAndMetrics();
               renderProjectsAndTrash();
               closeAllOverlays();
@@ -1232,7 +1402,7 @@
               trashProjects.unshift({ ...proj });
               savedProjects = savedProjects.filter(p => p.id !== proj.id);
               if (activeProjectId === proj.id) {
-                resetToEmptyPage('project.html');
+                resetToEmptyPage('project.html', true);
               } else {
                 renderProjectsAndTrash();
               }
@@ -1342,6 +1512,7 @@
       function openGithubWindow() {
         pocketOverlay.classList.remove('open');
         githubOverlay.classList.add('open');
+        refreshNotifUi();
       }
 
       function switchPocketTab(tabName) {
@@ -1487,19 +1658,20 @@
       clearEditorBtn.addEventListener('click', () => {
         if (!codeEditor.value) return;
         codeEditor.value = '';
+        clearPreviousBuildData();
         updateStatusAndMetrics();
-        showToast('تم تفريغ المحتوى');
+        showToast('تم تفريغ المحتوى وتحديث بيانات التحميل');
       });
 
       // Projects & Trash actions
       newEmptyProjectBtn.addEventListener('click', () => {
         if (!codeEditor.value.trim()) {
-          resetToEmptyPage('project.html');
-          showToast('الصفحة فارغة بالفعل');
+          resetToEmptyPage('project.html', true);
+          showToast('الصفحة فارغة وتم تحديث بيانات التحميل');
           return;
         }
         saveCurrentProject(true, true);
-        showToast('تم حفظ المشروع وتفريغ الصفحة', 'ok');
+        showToast('تم حفظ المشروع وتفريغ الصفحة وتحديث بيانات التحميل', 'ok');
       });
 
       importFileBtn.addEventListener('click', () => {
@@ -1514,9 +1686,11 @@
         reader.onload = () => {
           if (codeEditor.value.trim()) saveCurrentProject(true, false);
           activeProjectId = null;
+          newProjectTransferCleared = true;
           fileNameInput.value = picked.name || 'imported.txt';
           codeEditor.value = String(reader.result || '');
           syncExtensionSelect(fileNameInput.value);
+          clearPreviousBuildData();
           updateStatusAndMetrics();
           showToast('تم استيراد ' + picked.name, 'ok');
         };
@@ -1525,8 +1699,8 @@
       });
 
       discardCurrentBtn.addEventListener('click', () => {
-        resetToEmptyPage('project.html');
-        showToast('تم إهمال المحتوى وتفريغ الصفحة');
+        resetToEmptyPage('project.html', true);
+        showToast('تم إهمال المحتوى وتحديث بيانات التحميل');
       });
 
       emptyTrashBtn.addEventListener('click', () => {
@@ -1622,7 +1796,7 @@
         showToast(`تم استبدال ${count} نتيجة`, 'ok');
       });
 
-      // GitHub (3 fields only: User, Token, Repository)
+      // GitHub & Build Artifacts
       function loadGhData() {
         try {
           const cfg = JSON.parse(localStorage.getItem(STORAGE_GH_KEY) || '{}');
@@ -1686,7 +1860,7 @@
 
       function explainGithubError(status, apiMsg) {
         if (status === 401) return `سبب الفشل (401): التوكن غير صحيح أو منتهي الصلاحية.`;
-        if (status === 403) return `سبب الفشل (403): التوكن يفتقر للصلاحيات المطلوبة (مثل repo / contents) أو تم تجاوز حد الطلبات.`;
+        if (status === 403) return `سبب الفشل (403): التوكن يفتقر للصلاحيات المطلوبة (مثل repo / contents / actions) أو تم تجاوز حد الطلبات.`;
         if (status === 404) return `سبب الفشل (404): المستودع أو المسار غير موجود أو لا يملك التوكن صلاحية الوصول إليه.`;
         if (status === 409) return `سبب الفشل (409): تعارض في حالة المستودع. أعد المحاولة بعد قليل.`;
         if (status === 422) return `سبب الفشل (422): بيانات غير مقبولة (${apiMsg || 'تحقق من اسم الملف والمستودع'}).`;
@@ -1713,6 +1887,142 @@
         let bin = '';
         for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         return btoa(bin);
+      }
+
+      async function fetchRunArtifacts(user, repo, token, runId) {
+        if (!runId) return [];
+        const res = await ghApi(
+          `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/actions/runs/${encodeURIComponent(runId)}/artifacts`,
+          token
+        );
+        if (!res.ok || !res.data || !Array.isArray(res.data.artifacts)) return [];
+        return res.data.artifacts.filter(a => !a.expired);
+      }
+
+      async function downloadArtifactFile(artifact, fallbackExt, buttonEl) {
+        const token = ghTokenInput.value.trim();
+        if (!artifact || !artifact.archive_download_url || !token) {
+          sendAlert('تعذر التنزيل', 'بيانات الملف أو التوكن غير متوفرة.', 'fail');
+          return null;
+        }
+
+        const origText = buttonEl.textContent;
+        buttonEl.disabled = true;
+        buttonEl.textContent = 'جاري التنزيل...';
+        sendAlert('جاري التنزيل', `بدأ تنزيل ${artifact.name}...`, 'info');
+
+        try {
+          const res = await fetch(artifact.archive_download_url, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github+json'
+            }
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const blob = await res.blob();
+          const cleanBase = (artifact.name || 'app-build').replace(/\.(zip|apk|aab)$/i, '');
+          const fileName = `${cleanBase}${fallbackExt}`;
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          buttonEl.textContent = origText;
+          buttonEl.disabled = false;
+          sendAlert('تم التنزيل', `تم تنزيل ${fileName} بنجاح.`, 'ok');
+          return { url, fileName };
+        } catch (err) {
+          buttonEl.textContent = origText;
+          buttonEl.disabled = false;
+          sendAlert('فشل التنزيل', `تعذر تنزيل الملف (${err.message}).`, 'fail');
+          return null;
+        }
+      }
+
+      downloadApkBtn.addEventListener('click', async () => {
+        const result = await downloadArtifactFile(latestApkArtifact, '-apk.zip', downloadApkBtn);
+        if (result) {
+          if (downloadedApkBlobUrl) URL.revokeObjectURL(downloadedApkBlobUrl);
+          downloadedApkBlobUrl = result.url;
+          downloadedApkFileName = result.fileName;
+          installApkBtn.style.display = 'inline-flex';
+          sendAlert('جاهز للتثبيت', 'نزل ملف APK وظهر زر تثبيت APK.', 'ok');
+        }
+      });
+
+      installApkBtn.addEventListener('click', () => {
+        if (!downloadedApkBlobUrl) {
+          sendAlert('تنبيه', 'نزّل ملف APK أولاً قبل التثبيت.', 'fail');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = downloadedApkBlobUrl;
+        a.download = downloadedApkFileName;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        sendAlert('تثبيت APK', `تم فتح ${downloadedApkFileName} للتثبيت (فعّل "تثبيت التطبيقات غير المعروفة" من إعدادات الهاتف إذا طُلب ذلك).`, 'ok');
+      });
+
+      downloadAabBtn.addEventListener('click', async () => {
+        await downloadArtifactFile(latestAabArtifact, '-aab.zip', downloadAabBtn);
+      });
+
+      async function pollWorkflowUntilDone(user, repo, token, beforeTimeMs) {
+        const maxAttempts = 45;
+        let activeRun = null;
+        let announcedStart = false;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          const runsRes = await ghApi(
+            `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/actions/runs?per_page=5`,
+            token
+          );
+
+          if (!runsRes.ok || !runsRes.data || !Array.isArray(runsRes.data.workflow_runs)) {
+            return { state: 'unknown', run: null };
+          }
+
+          const runs = runsRes.data.workflow_runs;
+          const recentRun = runs.find(r => {
+            const created = Date.parse(r.created_at || r.updated_at || '');
+            return !Number.isNaN(created) && created >= (beforeTimeMs - 15000);
+          }) || runs[0] || null;
+
+          if (!recentRun) {
+            if (attempt >= 3) return { state: 'none', run: null };
+          } else {
+            activeRun = recentRun;
+            const status = recentRun.status;
+            const conclusion = recentRun.conclusion;
+
+            if (!announcedStart && (status === 'queued' || status === 'in_progress')) {
+              announcedStart = true;
+              sendAlert('بدأ البناء', 'جاري بناء التطبيق في GitHub Actions...', 'info');
+            }
+
+            if (status === 'completed') {
+              return { state: 'completed', run: recentRun, conclusion: conclusion || 'unknown' };
+            }
+
+            const progressPct = status === 'in_progress'
+              ? Math.min(88, 35 + attempt * 4)
+              : Math.min(35, 15 + attempt * 3);
+            setBuildProgress(progressPct, `البناء قيد التنفيذ (${status})...`, 'build');
+          }
+
+          await new Promise(resolve => setTimeout(resolve, 4000));
+        }
+
+        return { state: 'timeout', run: activeRun };
       }
 
       verifyAndLoadReposBtn.addEventListener('click', async () => {
@@ -1782,16 +2092,13 @@
       pushGithubBtn.addEventListener('click', async () => {
         if (isBusy) return;
         saveGhConfig();
+        clearPreviousBuildData();
 
         const user = ghUserInput.value.trim();
         const repo = ghRepoInput.value.trim();
         const token = ghTokenInput.value.trim();
         const fileName = (fileNameInput.value.trim() || 'project.html').replace(/^\/+/, '');
         const fileContent = codeEditor.value;
-
-        ghResultBanner.className = 'result-banner';
-        setUploadProgress(0, 'شريط التحميل والرفع: في الانتظار', '');
-        setBuildProgress(0, 'شريط البناء (Build): في الانتظار', 'build');
 
         if (!user || !repo || !token) {
           const msg = 'سبب الفشل: يجب إدخال اسم المستخدم والتوكن واسم المستودع.';
@@ -1828,7 +2135,7 @@
             setUploadProgress(100, 'فشل الوصول للمستودع', 'fail');
             setBuildProgress(0, 'توقف البناء', 'fail');
             showGhResult(reason, false);
-            showToast('فشل الوصول للمستودع', 'fail');
+            sendAlert('فشل الرفع', reason, 'fail');
             return;
           }
 
@@ -1847,6 +2154,7 @@
           };
           if (existing.ok && existing.data && existing.data.sha) body.sha = existing.data.sha;
 
+          const pushStartedAt = Date.now();
           setUploadProgress(88, 'جاري رفع الملف إلى المستودع...', '');
           const putRes = await ghApi(
             `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(fileName)}`,
@@ -1860,45 +2168,73 @@
             setUploadProgress(100, 'فشل رفع الملف', 'fail');
             setBuildProgress(0, 'لم يكتمل البناء', 'fail');
             showGhResult(reason, false);
-            showToast('فشل رفع الملف', 'fail');
+            sendAlert('فشل رفع الملف', reason, 'fail');
             return;
           }
 
           setUploadProgress(100, 'تم الرفع إلى GitHub بنجاح', 'ok');
-          setBuildProgress(45, 'جاري فحص حالة البناء...', 'build');
+          setBuildProgress(15, 'جاري تتبع البناء حتى الانتهاء...', 'build');
+          sendAlert('تم الرفع', `تم رفع ${fileName} وجاري تتبع البناء...`, 'ok');
 
-          const runsRes = await ghApi(
-            `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/actions/runs?per_page=1`,
-            token
-          );
-          const run = runsRes.ok && runsRes.data && Array.isArray(runsRes.data.workflow_runs) ? runsRes.data.workflow_runs[0] : null;
+          const poll = await pollWorkflowUntilDone(user, repo, token, pushStartedAt);
 
-          if (!run) {
+          if (poll.state === 'none') {
             setBuildProgress(100, 'تم الرفع (لا يوجد Workflow للبناء)', 'ok');
             showGhResult(`تم رفع (${fileName}) بنجاح إلى (${user}/${repo}).`, true);
-            showToast('تم الرفع بنجاح', 'ok');
+            sendAlert('اكتمل الرفع', `تم رفع (${fileName}) إلى (${user}/${repo}).`, 'ok');
             return;
           }
 
-          if (run.status === 'queued' || run.status === 'in_progress') {
-            setBuildProgress(75, `البناء قيد التنفيذ (${run.status})...`, 'build');
-            showGhResult(`تم الرفع بنجاح، والبناء قيد التنفيذ (${run.status}). رابط المتابعة: ${run.html_url}`, true);
-            showToast('الرفع ناجح والبناء جارٍ', 'ok');
-          } else if (run.conclusion === 'success') {
-            setBuildProgress(100, 'نجح البناء (Success)', 'ok');
-            showGhResult(`تم الرفع واكتمل البناء بنجاح! الرابط: ${run.html_url}`, true);
-            showToast('نجح الرفع والبناء', 'ok');
-          } else {
-            setBuildProgress(100, `فشل البناء (${run.conclusion || run.status})`, 'fail');
-            showGhResult(`تم الرفع، لكن البناء فشل بسبب (${run.conclusion || run.status}). سجل الأخطاء: ${run.html_url}`, false);
-            showToast('فشل البناء في GitHub', 'fail');
+          if (poll.state === 'completed') {
+            const runUrl = poll.run && poll.run.html_url ? poll.run.html_url : '';
+            if (poll.conclusion === 'success') {
+              setBuildProgress(100, 'نجح البناء (Success)', 'ok');
+
+              const artifacts = await fetchRunArtifacts(user, repo, token, poll.run && poll.run.id);
+              latestApkArtifact = artifacts.find(a => /apk/i.test(a.name)) || artifacts[0] || null;
+              latestAabArtifact = artifacts.find(a => /aab/i.test(a.name)) || null;
+
+              let hasAnyArtifact = false;
+              if (latestApkArtifact) {
+                apkLabel.textContent = `نسخة APK (${latestApkArtifact.name})`;
+                apkRow.style.display = 'flex';
+                hasAnyArtifact = true;
+              }
+              if (latestAabArtifact) {
+                aabLabel.textContent = `نسخة AAB (${latestAabArtifact.name})`;
+                aabRow.style.display = 'flex';
+                hasAnyArtifact = true;
+              }
+              if (hasAnyArtifact) {
+                releaseBox.classList.add('show');
+              }
+
+              showGhResult(
+                `المشروع جاهز! تم البناء بنجاح.${hasAnyArtifact ? ' يمكنك تنزيل APK و AAB بالأسفل.' : ''} ${runUrl ? 'الرابط: ' + runUrl : ''}`,
+                true
+              );
+              sendAlert('المشروع جاهز!', 'اكتمل البناء بنجاح، أزرار التنزيل جاهزة الآن.', 'ok');
+            } else {
+              setBuildProgress(100, `فشل البناء (${poll.conclusion})`, 'fail');
+              showGhResult(
+                `تم رفع الملف، لكن البناء فشل بسبب (${poll.conclusion}). ${runUrl ? 'سجل الأخطاء: ' + runUrl : ''}`,
+                false
+              );
+              sendAlert('فشل البناء', `فشل البناء بسبب (${poll.conclusion}).`, 'fail');
+            }
+            return;
           }
+
+          const fallbackUrl = poll.run && poll.run.html_url ? ` الرابط: ${poll.run.html_url}` : '';
+          setBuildProgress(90, 'تجاوز وقت الانتظار؛ راجع حالة البناء في GitHub', 'build');
+          showGhResult(`تم رفع الملف بنجاح، وما زال البناء يستغرق وقتاً أطول في GitHub Actions.${fallbackUrl}`, true);
+          sendAlert('البناء مستمر', 'البناء يأخذ وقتاً أطول من المعتاد في GitHub Actions.', 'info');
         } catch (err) {
           const reason = `سبب الفشل: تعذر الاتصال بـ GitHub (${err && err.message ? err.message : 'خطأ في الشبكة'}).`;
           setUploadProgress(100, 'فشل الاتصال', 'fail');
           setBuildProgress(0, 'توقف البناء', 'fail');
           showGhResult(reason, false);
-          showToast('فشل الاتصال بـ GitHub', 'fail');
+          sendAlert('فشل الاتصال', reason, 'fail');
         } finally {
           isBusy = false;
           pushGithubBtn.disabled = false;
@@ -1909,7 +2245,8 @@
       try { savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark'; } catch (_) {}
       applyTheme(savedTheme);
       loadGhData();
-      resetToEmptyPage('project.html');
+      refreshNotifUi();
+      resetToEmptyPage('project.html', true);
     })();
   </script>
 </body>
