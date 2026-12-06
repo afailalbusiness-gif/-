@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CodePocket Pro</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2436;
+      --surface-3: #25334d;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --preview-bg: #ffffff;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --surface-3: #cbd5e1;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --preview-bg: #ffffff;
+    }
+
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      width: 100%;
+      height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      min-height: 54px;
+      flex-shrink: 0;
+    }
+
+    .file-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 10px;
+      min-height: 40px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      min-width: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      width: 40px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: var(--success);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--danger);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: var(--bg);
+    }
+
+    .gutter {
+      width: 42px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 12px 4px;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .preview-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--preview-bg);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .dot.unsaved {
+      background: var(--warning);
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dock-btn.active,
+    .dock-btn:active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .dock-btn.pocket-trigger {
+      background: rgba(79, 70, 229, 0.14);
+      color: var(--primary);
+      border-color: rgba(79, 70, 229, 0.35);
+    }
+
+    /* App-Style Centered Panels (Not Phone Sheets) */
+    .app-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app-overlay.open {
+      display: flex;
+    }
+
+    .app-window {
+      width: 100%;
+      max-width: 580px;
+      max-height: 84dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: panelPop 0.16s ease-out;
+    }
+
+    @keyframes panelPop {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .window-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pocket-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .pocket-tab {
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pocket-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .window-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pocket-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pocket-section.active {
+      display: flex;
+    }
+
+    .tool-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tool-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .card-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      min-height: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--primary);
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .item-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .match-counter {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .fill.build { background: var(--warning); }
+    .fill.ok { background: var(--success); }
+    .fill.fail { background: var(--danger); }
+
+    .result-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      border: 1px solid transparent;
+      word-break: break-word;
+    }
+
+    .result-banner.show { display: block; }
+
+    .result-banner.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--success);
+    }
+
+    .result-banner.fail {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      max-width: 92%;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.ok { border-color: var(--success); color: var(--success); }
+    .toast.fail { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="file-pill" title="تعديل اسم الملف">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        <input id="fileNameInput" class="file-name-input" type="text" value="project.html" aria-label="تعديل اسم الملف" />
+      </div>
+
+      <div class="top-actions">
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل الوضع الليلي والنهاري">
+          <span id="themeIconSlot"></span>
+        </button>
+
+        <button id="saveFileBtn" class="btn btn-success" type="button" title="حفظ المشروع في المحفوظات">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>حفظ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <section id="editorView" class="view-panel active">
+        <div class="editor-wrap">
+          <div id="gutter" class="gutter" aria-hidden="true">1</div>
+          <textarea id="codeEditor" class="code-textarea" spellcheck="false" placeholder="الصفحة فارغة... اكتب أو الصق الكود هنا"></textarea>
+        </div>
+        <div class="status-strip">
+          <span class="status-dot">
+            <span id="saveDot" class="dot"></span>
+            <span id="saveStatusText">صفحة خالية</span>
+          </span>
+          <span id="metricsText">1 سطر • 0 حرف</span>
+        </div>
+      </section>
+
+      <section id="previewView" class="view-panel">
+        <div class="preview-bar">
+          <span id="previewInfo" class="preview-label">معاينة حية: project.html</span>
+          <button id="refreshPreviewBtn" class="btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>تحديث</span>
+          </button>
+        </div>
+        <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
+      </section>
+    </main>
+
+    <!-- Bottom Dock -->
+    <nav class="bottom-dock" aria-label="التنقل السفلي">
+      <button id="navEditorBtn" class="dock-btn active" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"/>
+          <polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <span>المحرر</span>
+      </button>
+
+      <button id="navPreviewBtn" class="dock-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>المعاينة</span>
+      </button>
+
+      <button id="navGithubBtn" class="dock-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+        </svg>
+        <span>GitHub</span>
+      </button>
+
+      <button id="navPocketBtn" class="dock-btn pocket-trigger" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+        <span>الأدوات المخفية</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- App Panel 1: Hidden Tools (No GitHub inside) -->
+  <div id="pocketOverlay" class="app-overlay" role="dialog" aria-modal="true" aria-labelledby="pocketTitle">
+    <div class="app-window">
+      <div class="window-header">
+        <div id="pocketTitle" class="window-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+          <span>الأدوات المخفية</span>
+        </div>
+        <button id="closePocketBtn" class="btn btn-icon" type="button" title="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pocket-tabs">
+        <button class="pocket-tab active" data-ptab="edit" type="button">تعديل وصيغ</button>
+        <button class="pocket-tab" data-ptab="files" type="button">المشاريع والسلة</button>
+        <button class="pocket-tab" data-ptab="search" type="button">بحث واستبدال</button>
+      </div>
+
+      <div class="window-body">
+        <!-- Tab 1: Edit, Format, Extension & Download -->
+        <div id="ptab-edit" class="pocket-section active">
+          <div class="tool-grid-2">
+            <button id="copyAllBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>نسخ الكود</span>
+            </button>
+
+            <button id="pasteCodeBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              </svg>
+              <span>لصق كود</span>
+            </button>
+
+            <button id="undoBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 14 4 9 9 4"/>
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+              </svg>
+              <span>تراجع</span>
+            </button>
+
+            <button id="formatCodeBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="21" y1="10" x2="3" y2="10"/>
+                <line x1="21" y1="6" x2="3" y2="6"/>
+                <line x1="21" y1="14" x2="3" y2="14"/>
+                <line x1="21" y1="18" x2="3" y2="18"/>
+              </svg>
+              <span>تنسيق الكود</span>
+            </button>
+          </div>
+
+          <div class="card-box">
+            <label class="field-label" for="extSelect">تغيير صيغة الملف الحالي</label>
+            <div style="display:flex; gap:8px;">
+              <select id="extSelect" class="select-field">
+                <option value=".html">.html</option>
+                <option value=".css">.css</option>
+                <option value=".js">.js</option>
+                <option value=".json">.json</option>
+                <option value=".xml">.xml</option>
+                <option value=".md">.md</option>
+                <option value=".txt">.txt</option>
+                <option value=".py">.py</option>
+              </select>
+              <button id="applyExtBtn" class="btn btn-primary" type="button">تغيير الصيغة</button>
+            </div>
+          </div>
+
+          <div class="tool-grid-2">
+            <button id="downloadFileBtn" class="btn btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>تحميل الملف</span>
+            </button>
+
+            <button id="clearEditorBtn" class="btn btn-danger" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              <span>تفريغ المحتوى</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Saved Projects + Trash Bin -->
+        <div id="ptab-files" class="pocket-section">
+          <div class="tool-grid-3">
+            <button id="newEmptyProjectBtn" class="btn btn-primary" type="button">حفظ وتفريغ</button>
+            <button id="importFileBtn" class="btn" type="button">استيراد</button>
+            <button id="discardCurrentBtn" class="btn btn-danger" type="button">إهمال الحالي</button>
+          </div>
+          <input id="fileImportInput" type="file" style="display:none" />
+
+          <div class="card-box">
+            <span class="field-label">المشاريع المحفوظة</span>
+            <div id="filesList" class="items-list"></div>
+          </div>
+
+          <div class="card-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="field-label" style="display:flex; align-items:center; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span>سلة الحذف للمشاريع المحفوظة</span>
+              </span>
+              <button id="emptyTrashBtn" class="btn btn-danger" type="button" style="min-height:32px; padding:0 9px; font-size:11.5px;">إفراغ السلة</button>
+            </div>
+            <div id="trashList" class="items-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Search & Replace -->
+        <div id="ptab-search" class="pocket-section">
+          <div class="field-group">
+            <label class="field-label" for="searchInput">بحث عن كلمة أو نص</label>
+            <input id="searchInput" class="input-field" type="text" placeholder="اكتب الكلمة المراد البحث عنها..." />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="replaceInput">استبدال بـ</label>
+            <input id="replaceInput" class="input-field" type="text" placeholder="النص البديل..." />
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span id="matchCounter" class="match-counter">0 نتيجة</span>
+            <div style="display:flex; gap:6px;">
+              <button id="findNextBtn" class="btn" type="button">التالي</button>
+              <button id="replaceOneBtn" class="btn" type="button">استبدال</button>
+              <button id="replaceAllBtn" class="btn btn-primary" type="button">استبدال الكل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Panel 2: Dedicated GitHub Panel (Ordered sections, 3 fields only) -->
+  <div id="githubOverlay" class="app-overlay" role="dialog" aria-modal="true" aria-labelledby="githubTitle">
+    <div class="app-window">
+      <div class="window-header">
+        <div id="githubTitle" class="window-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+          </svg>
+          <span>GitHub والنشر</span>
+        </div>
+        <button id="closeGithubBtn" class="btn btn-icon" type="button" title="إغلاق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="window-body">
+        <!-- Section 1: Credentials & Verify/Save/Load Repos -->
+        <div class="card-box">
+          <span class="field-label">أولاً: بيانات الحساب والتحقق</span>
+          <div class="field-group">
+            <label class="field-label" for="ghUserInput">اسم المستخدم في GitHub</label>
+            <input id="ghUserInput" class="input-field" type="text" placeholder="مثال: octocat" autocomplete="off" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ghTokenInput">التوكن (Personal Access Token)</label>
+            <input id="ghTokenInput" class="input-field" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+          </div>
+
+          <button id="verifyAndLoadReposBtn" class="btn btn-success" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            <span>تأكيد المعلومات وحفظها وجلب المستودعات</span>
+          </button>
+        </div>
+
+        <!-- Section 2: Repository Selection & Upload -->
+        <div class="card-box">
+          <span class="field-label">ثانياً: اختيار المستودع والرفع</span>
+          <div class="field-group">
+            <label class="field-label" for="ghRepoSelect">اختر من مستودعاتك</label>
+            <select id="ghRepoSelect" class="select-field">
+              <option value="">-- اختر مستودعاً بعد التأكيد --</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ghRepoInput">اسم المستودع (Repository)</label>
+            <input id="ghRepoInput" class="input-field" type="text" placeholder="اسم المستودع (Repository)" autocomplete="off" />
+          </div>
+
+          <button id="pushGithubBtn" class="btn btn-primary" type="button" style="min-height:44px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>رفع الملف وتتبع البناء</span>
+          </button>
+        </div>
+
+        <!-- Section 3: Upload & Build Progress + Result -->
+        <div class="card-box">
+          <span class="field-label">ثالثاً: حالة التحميل والبناء</span>
+          <div class="progress-row">
+            <div class="progress-head">
+              <span id="uploadStageLabel">شريط التحميل والرفع: في الانتظار</span>
+              <span id="uploadPercentLabel">0%</span>
+            </div>
+            <div class="track">
+              <div id="uploadBarFill" class="fill"></div>
+            </div>
+          </div>
+
+          <div class="progress-row">
+            <div class="progress-head">
+              <span id="buildStageLabel">شريط البناء (Build): في الانتظار</span>
+              <span id="buildPercentLabel">0%</span>
+            </div>
+            <div class="track">
+              <div id="buildBarFill" class="fill build"></div>
+            </div>
+          </div>
+
+          <div id="ghResultBanner" class="result-banner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_PROJECTS_KEY = 'codepocket_projects_v5';
+      const STORAGE_TRASH_KEY = 'codepocket_trash_v5';
+      const STORAGE_GH_KEY = 'codepocket_gh_v5';
+      const STORAGE_REPOS_KEY = 'codepocket_repos_v5';
+      const STORAGE_THEME_KEY = 'codepocket_theme_v5';
+
+      let savedProjects = loadArray(STORAGE_PROJECTS_KEY, []);
+      let trashProjects = loadArray(STORAGE_TRASH_KEY, []);
+      let activeProjectId = null;
+      let lastSearchIndex = -1;
+      let isBusy = false;
+
+      // DOM
+      const rootEl = document.documentElement;
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIconSlot = document.getElementById('themeIconSlot');
+
+      const fileNameInput = document.getElementById('fileNameInput');
+      const saveFileBtn = document.getElementById('saveFileBtn');
+      const codeEditor = document.getElementById('codeEditor');
+      const gutter = document.getElementById('gutter');
+      const saveDot = document.getElementById('saveDot');
+      const saveStatusText = document.getElementById('saveStatusText');
+      const metricsText = document.getElementById('metricsText');
+
+      const editorView = document.getElementById('editorView');
+      const previewView = document.getElementById('previewView');
+      const previewFrame = document.getElementById('previewFrame');
+      const previewInfo = document.getElementById('previewInfo');
+      const refreshPreviewBtn = document.getElementById('refreshPreviewBtn');
+
+      const navEditorBtn = document.getElementById('navEditorBtn');
+      const navPreviewBtn = document.getElementById('navPreviewBtn');
+      const navGithubBtn = document.getElementById('navGithubBtn');
+      const navPocketBtn = document.getElementById('navPocketBtn');
+
+      const pocketOverlay = document.getElementById('pocketOverlay');
+      const closePocketBtn = document.getElementById('closePocketBtn');
+      const pocketTabs = document.querySelectorAll('.pocket-tab');
+      const pocketSections = document.querySelectorAll('.pocket-section');
+
+      const githubOverlay = document.getElementById('githubOverlay');
+      const closeGithubBtn = document.getElementById('closeGithubBtn');
+
+      const copyAllBtn = document.getElementById('copyAllBtn');
+      const pasteCodeBtn = document.getElementById('pasteCodeBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const formatCodeBtn = document.getElementById('formatCodeBtn');
+      const extSelect = document.getElementById('extSelect');
+      const applyExtBtn = document.getElementById('applyExtBtn');
+      const downloadFileBtn = document.getElementById('downloadFileBtn');
+      const clearEditorBtn = document.getElementById('clearEditorBtn');
+
+      const newEmptyProjectBtn = document.getElementById('newEmptyProjectBtn');
+      const importFileBtn = document.getElementById('importFileBtn');
+      const discardCurrentBtn = document.getElementById('discardCurrentBtn');
+      const fileImportInput = document.getElementById('fileImportInput');
+      const filesList = document.getElementById('filesList');
+      const trashList = document.getElementById('trashList');
+      const emptyTrashBtn = document.getElementById('emptyTrashBtn');
+
+      const searchInput = document.getElementById('searchInput');
+      const replaceInput = document.getElementById('replaceInput');
+      const matchCounter = document.getElementById('matchCounter');
+      const findNextBtn = document.getElementById('findNextBtn');
+      const replaceOneBtn = document.getElementById('replaceOneBtn');
+      const replaceAllBtn = document.getElementById('replaceAllBtn');
+
+      const ghUserInput = document.getElementById('ghUserInput');
+      const ghTokenInput = document.getElementById('ghTokenInput');
+      const verifyAndLoadReposBtn = document.getElementById('verifyAndLoadReposBtn');
+      const ghRepoSelect = document.getElementById('ghRepoSelect');
+      const ghRepoInput = document.getElementById('ghRepoInput');
+      const pushGithubBtn = document.getElementById('pushGithubBtn');
+
+      const uploadStageLabel = document.getElementById('uploadStageLabel');
+      const uploadPercentLabel = document.getElementById('uploadPercentLabel');
+      const uploadBarFill = document.getElementById('uploadBarFill');
+      const buildStageLabel = document.getElementById('buildStageLabel');
+      const buildPercentLabel = document.getElementById('buildPercentLabel');
+      const buildBarFill = document.getElementById('buildBarFill');
+      const ghResultBanner = document.getElementById('ghResultBanner');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg, type = 'info') {
+        toastEl.textContent = msg;
+        toastEl.className = 'toast show' + (type === 'ok' ? ' ok' : type === 'fail' ? ' fail' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.className = 'toast';
+        }, 2600);
+      }
+
+      function loadArray(key, fallback) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+          return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
+        } catch (_) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function persistLists() {
+        try {
+          localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(savedProjects));
+          localStorage.setItem(STORAGE_TRASH_KEY, JSON.stringify(trashProjects));
+        } catch (err) {
+          showToast('تعذر الحفظ المحلي: ' + err.message, 'fail');
+        }
+      }
+
+      function applyTheme(theme) {
+        const clean = theme === 'light' ? 'light' : 'dark';
+        rootEl.setAttribute('data-theme', clean);
+        try { localStorage.setItem(STORAGE_THEME_KEY, clean); } catch (_) {}
+        if (clean === 'light') {
+          themeIconSlot.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        } else {
+          themeIconSlot.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        }
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        const next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        showToast(next === 'light' ? 'تم تفعيل الوضع النهاري' : 'تم تفعيل الوضع الليلي');
+      });
+
+      function updateStatusAndMetrics() {
+        const text = codeEditor.value;
+        const lines = text.split('\n').length;
+        let nums = '';
+        for (let i = 1; i <= lines; i++) nums += i + '\n';
+        gutter.textContent = nums;
+        metricsText.textContent = `${lines} سطر • ${text.length} حرف`;
+
+        if (!text.trim()) {
+          saveDot.className = 'dot';
+          saveStatusText.textContent = 'صفحة خالية';
+        } else {
+          saveDot.className = 'dot unsaved';
+          saveStatusText.textContent = activeProjectId ? 'قيد التعديل' : 'غير محفوظ (يحفظ تلقائياً عند الخروج)';
+        }
+      }
+
+      function syncExtensionSelect(name) {
+        const idx = name.lastIndexOf('.');
+        if (idx !== -1) {
+          const ext = name.slice(idx).toLowerCase();
+          if (Array.from(extSelect.options).some(o => o.value === ext)) {
+            extSelect.value = ext;
+          }
+        }
+      }
+
+      function resetToEmptyPage(defaultName = 'project.html') {
+        activeProjectId = null;
+        fileNameInput.value = defaultName;
+        codeEditor.value = '';
+        lastSearchIndex = -1;
+        syncExtensionSelect(defaultName);
+        updateStatusAndMetrics();
+        renderProjectsAndTrash();
+      }
+
+      function saveCurrentProject(silent = false, clearAfter = false) {
+        const name = (fileNameInput.value.trim() || `project_${savedProjects.length + 1}.html`);
+        const content = codeEditor.value;
+
+        if (!content.trim()) {
+          if (clearAfter) resetToEmptyPage('project.html');
+          if (!silent) showToast('المحتوى فارغ ولا يحتاج للحفظ', 'fail');
+          return false;
+        }
+
+        const nowLabel = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
+
+        if (activeProjectId) {
+          const idx = savedProjects.findIndex(p => p.id === activeProjectId);
+          if (idx !== -1) {
+            savedProjects[idx] = { ...savedProjects[idx], name, content, updatedAt: nowLabel };
+          } else {
+            savedProjects.unshift({ id: activeProjectId, name, content, updatedAt: nowLabel });
+          }
+        } else {
+          const id = 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          savedProjects.unshift({ id, name, content, updatedAt: nowLabel });
+        }
+
+        persistLists();
+        if (clearAfter) {
+          resetToEmptyPage('project.html');
+        } else {
+          renderProjectsAndTrash();
+          updateStatusAndMetrics();
+        }
+        if (!silent) showToast('تم حفظ المشروع بنجاح', 'ok');
+        return true;
+      }
+
+      function autoSaveAndEmptyOnExit() {
+        const content = codeEditor.value;
+        if (!content.trim()) return;
+        saveCurrentProject(true, true);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') autoSaveAndEmptyOnExit();
+      });
+      window.addEventListener('pagehide', () => autoSaveAndEmptyOnExit());
+      window.addEventListener('beforeunload', () => autoSaveAndEmptyOnExit());
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function renderProjectsAndTrash() {
+        filesList.innerHTML = '';
+        if (!savedProjects.length) {
+          filesList.innerHTML = `<div class="item-sub" style="padding:6px 2px;">لا توجد مشاريع محفوظة بعد.</div>`;
+        } else {
+          savedProjects.forEach(proj => {
+            const row = document.createElement('div');
+            row.className = 'list-item';
+
+            const meta = document.createElement('div');
+            meta.className = 'item-meta';
+            meta.innerHTML = `<span class="item-title">${escapeHtml(proj.name)}</span><span class="item-sub">${proj.content.length} حرف • ${escapeHtml(proj.updatedAt || '')}</span>`;
+
+            const actions = document.createElement('div');
+            actions.className = 'item-actions';
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'btn btn-primary';
+            openBtn.style.minHeight = '34px';
+            openBtn.style.fontSize = '12px';
+            openBtn.textContent = 'فتح';
+            openBtn.addEventListener('click', () => {
+              if (codeEditor.value.trim()) saveCurrentProject(true, false);
+              activeProjectId = proj.id;
+              fileNameInput.value = proj.name;
+              codeEditor.value = proj.content;
+              lastSearchIndex = -1;
+              syncExtensionSelect(proj.name);
+              updateStatusAndMetrics();
+              renderProjectsAndTrash();
+              closeAllOverlays();
+              showToast('تم فتح ' + proj.name, 'ok');
+            });
+
+            const trashBtn = document.createElement('button');
+            trashBtn.type = 'button';
+            trashBtn.className = 'btn btn-danger';
+            trashBtn.style.minHeight = '34px';
+            trashBtn.style.fontSize = '12px';
+            trashBtn.textContent = 'سلة';
+            trashBtn.addEventListener('click', () => {
+              trashProjects.unshift({ ...proj });
+              savedProjects = savedProjects.filter(p => p.id !== proj.id);
+              if (activeProjectId === proj.id) {
+                resetToEmptyPage('project.html');
+              } else {
+                renderProjectsAndTrash();
+              }
+              persistLists();
+              showToast('تم نقل ' + proj.name + ' إلى سلة الحذف');
+            });
+
+            actions.appendChild(openBtn);
+            actions.appendChild(trashBtn);
+            row.appendChild(meta);
+            row.appendChild(actions);
+            filesList.appendChild(row);
+          });
+        }
+
+        trashList.innerHTML = '';
+        if (!trashProjects.length) {
+          trashList.innerHTML = `<div class="item-sub" style="padding:6px 2px;">سلة الحذف فارغة حالياً.</div>`;
+          return;
+        }
+
+        trashProjects.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'list-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+          meta.innerHTML = `<span class="item-title">${escapeHtml(item.name)}</span><span class="item-sub">في السلة • ${item.content.length} حرف</span>`;
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'btn btn-success';
+          restoreBtn.style.minHeight = '34px';
+          restoreBtn.style.fontSize = '12px';
+          restoreBtn.textContent = 'استرجاع';
+          restoreBtn.addEventListener('click', () => {
+            trashProjects = trashProjects.filter(t => t.id !== item.id);
+            savedProjects.unshift({ ...item });
+            persistLists();
+            renderProjectsAndTrash();
+            showToast('تم استرجاع ' + item.name, 'ok');
+          });
+
+          const permDelBtn = document.createElement('button');
+          permDelBtn.type = 'button';
+          permDelBtn.className = 'btn btn-danger';
+          permDelBtn.style.minHeight = '34px';
+          permDelBtn.style.fontSize = '12px';
+          permDelBtn.textContent = 'حذف نهائي';
+          permDelBtn.addEventListener('click', () => {
+            trashProjects = trashProjects.filter(t => t.id !== item.id);
+            persistLists();
+            renderProjectsAndTrash();
+            showToast('تم الحذف النهائي');
+          });
+
+          actions.appendChild(restoreBtn);
+          actions.appendChild(permDelBtn);
+          row.appendChild(meta);
+          row.appendChild(actions);
+          trashList.appendChild(row);
+        });
+      }
+
+      function switchMainView(viewName) {
+        const isPreview = viewName === 'preview';
+        editorView.classList.toggle('active', !isPreview);
+        previewView.classList.toggle('active', isPreview);
+        navEditorBtn.classList.toggle('active', !isPreview);
+        navPreviewBtn.classList.toggle('active', isPreview);
+        if (isPreview) renderPreview();
+      }
+
+      function renderPreview() {
+        const name = (fileNameInput.value.trim() || 'project.html').toLowerCase();
+        const code = codeEditor.value;
+        previewInfo.textContent = `معاينة حية: ${name}`;
+        if (!code.trim()) {
+          previewFrame.srcdoc = `<!DOCTYPE html><html><body style="font-family:sans-serif;color:#64748b;display:grid;place-items:center;height:100vh;margin:0"><p>الصفحة فارغة</p></body></html>`;
+          return;
+        }
+        if (name.endsWith('.css')) {
+          previewFrame.srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body><div style="padding:20px;font-family:sans-serif"><h3>معاينة CSS</h3><p>نص تجريبي.</p><button>زر</button></div></body></html>`;
+          return;
+        }
+        if (name.endsWith('.js')) {
+          previewFrame.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:sans-serif;padding:16px"><pre id="out"></pre><script>try{${code}}catch(e){document.getElementById('out').textContent='خطأ JS: '+e.message}<\/script></body></html>`;
+          return;
+        }
+        previewFrame.srcdoc = code;
+      }
+
+      function closeAllOverlays() {
+        pocketOverlay.classList.remove('open');
+        githubOverlay.classList.remove('open');
+      }
+
+      function openPocketWindow(tabName = 'edit') {
+        githubOverlay.classList.remove('open');
+        pocketOverlay.classList.add('open');
+        switchPocketTab(tabName);
+      }
+
+      function openGithubWindow() {
+        pocketOverlay.classList.remove('open');
+        githubOverlay.classList.add('open');
+      }
+
+      function switchPocketTab(tabName) {
+        pocketTabs.forEach(t => t.classList.toggle('active', t.dataset.ptab === tabName));
+        pocketSections.forEach(sec => sec.classList.toggle('active', sec.id === 'ptab-' + tabName));
+        if (tabName === 'search') updateMatchCount();
+        if (tabName === 'files') renderProjectsAndTrash();
+      }
+
+      codeEditor.addEventListener('input', updateStatusAndMetrics);
+      codeEditor.addEventListener('scroll', () => {
+        gutter.scrollTop = codeEditor.scrollTop;
+      });
+      fileNameInput.addEventListener('input', () => {
+        syncExtensionSelect(fileNameInput.value);
+      });
+
+      saveFileBtn.addEventListener('click', () => saveCurrentProject(false, false));
+      refreshPreviewBtn.addEventListener('click', () => {
+        renderPreview();
+        showToast('تم تحديث المعاينة');
+      });
+
+      navEditorBtn.addEventListener('click', () => switchMainView('editor'));
+      navPreviewBtn.addEventListener('click', () => switchMainView('preview'));
+      navGithubBtn.addEventListener('click', openGithubWindow);
+      navPocketBtn.addEventListener('click', () => openPocketWindow('edit'));
+
+      closePocketBtn.addEventListener('click', closeAllOverlays);
+      closeGithubBtn.addEventListener('click', closeAllOverlays);
+
+      pocketOverlay.addEventListener('click', (e) => {
+        if (e.target === pocketOverlay) closeAllOverlays();
+      });
+      githubOverlay.addEventListener('click', (e) => {
+        if (e.target === githubOverlay) closeAllOverlays();
+      });
+
+      pocketTabs.forEach(tab => {
+        tab.addEventListener('click', () => switchPocketTab(tab.dataset.ptab));
+      });
+
+      // Edit tools
+      copyAllBtn.addEventListener('click', async () => {
+        const text = codeEditor.value;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            codeEditor.select();
+            document.execCommand('copy');
+          }
+          showToast('تم نسخ الكود', 'ok');
+        } catch (_) {
+          codeEditor.select();
+          document.execCommand('copy');
+          showToast('تم نسخ الكود', 'ok');
+        }
+      });
+
+      pasteCodeBtn.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) {
+            showToast('الصق بالضغط المطول داخل المحرر', 'fail');
+            return;
+          }
+          const clipText = await navigator.clipboard.readText();
+          if (!clipText) {
+            showToast('الحافظة فارغة', 'fail');
+            return;
+          }
+          const start = codeEditor.selectionStart ?? codeEditor.value.length;
+          const end = codeEditor.selectionEnd ?? codeEditor.value.length;
+          codeEditor.value = codeEditor.value.slice(0, start) + clipText + codeEditor.value.slice(end);
+          const pos = start + clipText.length;
+          codeEditor.focus();
+          codeEditor.setSelectionRange(pos, pos);
+          updateStatusAndMetrics();
+          showToast('تم لصق الكود', 'ok');
+        } catch (_) {
+          showToast('الصق مباشرة من لوحة المفاتيح', 'fail');
+        }
+      });
+
+      undoBtn.addEventListener('click', () => {
+        codeEditor.focus();
+        const ok = document.execCommand('undo');
+        if (ok) {
+          updateStatusAndMetrics();
+          showToast('تم التراجع');
+        } else {
+          showToast('لا يوجد تراجع متاح', 'fail');
+        }
+      });
+
+      formatCodeBtn.addEventListener('click', () => {
+        const raw = codeEditor.value.trim();
+        if (!raw) return;
+        const name = fileNameInput.value.trim().toLowerCase();
+        if (name.endsWith('.json')) {
+          try {
+            codeEditor.value = JSON.stringify(JSON.parse(raw), null, 2);
+            updateStatusAndMetrics();
+            showToast('تم تنسيق JSON', 'ok');
+            return;
+          } catch (e) {
+            showToast('خطأ JSON: ' + e.message, 'fail');
+            return;
+          }
+        }
+        codeEditor.value = raw
+          .split('\n')
+          .map(line => line.replace(/[ \t]+$/g, ''))
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n');
+        updateStatusAndMetrics();
+        showToast('تم تنسيق الكود', 'ok');
+      });
+
+      applyExtBtn.addEventListener('click', () => {
+        const newExt = extSelect.value;
+        const rawName = fileNameInput.value.trim() || 'project';
+        const dot = rawName.lastIndexOf('.');
+        const base = dot > 0 ? rawName.slice(0, dot) : rawName;
+        fileNameInput.value = base + newExt;
+        showToast('تم تغيير الصيغة إلى ' + newExt, 'ok');
+      });
+
+      downloadFileBtn.addEventListener('click', () => {
+        const name = fileNameInput.value.trim() || 'project.txt';
+        const blob = new Blob([codeEditor.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('بدأ تحميل ' + name, 'ok');
+      });
+
+      clearEditorBtn.addEventListener('click', () => {
+        if (!codeEditor.value) return;
+        codeEditor.value = '';
+        updateStatusAndMetrics();
+        showToast('تم تفريغ المحتوى');
+      });
+
+      // Projects & Trash actions
+      newEmptyProjectBtn.addEventListener('click', () => {
+        if (!codeEditor.value.trim()) {
+          resetToEmptyPage('project.html');
+          showToast('الصفحة فارغة بالفعل');
+          return;
+        }
+        saveCurrentProject(true, true);
+        showToast('تم حفظ المشروع وتفريغ الصفحة', 'ok');
+      });
+
+      importFileBtn.addEventListener('click', () => {
+        fileImportInput.value = '';
+        fileImportInput.click();
+      });
+
+      fileImportInput.addEventListener('change', () => {
+        const picked = fileImportInput.files && fileImportInput.files[0];
+        if (!picked) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (codeEditor.value.trim()) saveCurrentProject(true, false);
+          activeProjectId = null;
+          fileNameInput.value = picked.name || 'imported.txt';
+          codeEditor.value = String(reader.result || '');
+          syncExtensionSelect(fileNameInput.value);
+          updateStatusAndMetrics();
+          showToast('تم استيراد ' + picked.name, 'ok');
+        };
+        reader.onerror = () => showToast('تعذر قراءة الملف', 'fail');
+        reader.readAsText(picked);
+      });
+
+      discardCurrentBtn.addEventListener('click', () => {
+        resetToEmptyPage('project.html');
+        showToast('تم إهمال المحتوى وتفريغ الصفحة');
+      });
+
+      emptyTrashBtn.addEventListener('click', () => {
+        if (!trashProjects.length) {
+          showToast('السلة فارغة بالفعل');
+          return;
+        }
+        trashProjects = [];
+        persistLists();
+        renderProjectsAndTrash();
+        showToast('تم إفراغ سلة الحذف');
+      });
+
+      // Search & Replace
+      function updateMatchCount() {
+        const query = searchInput.value;
+        if (!query) {
+          matchCounter.textContent = '0 نتيجة';
+          return 0;
+        }
+        const text = codeEditor.value;
+        let count = 0;
+        let pos = text.indexOf(query, 0);
+        while (pos !== -1) {
+          count++;
+          pos = text.indexOf(query, pos + query.length);
+        }
+        matchCounter.textContent = `${count} نتيجة`;
+        return count;
+      }
+
+      searchInput.addEventListener('input', () => {
+        lastSearchIndex = -1;
+        updateMatchCount();
+      });
+
+      findNextBtn.addEventListener('click', () => {
+        const query = searchInput.value;
+        if (!query) {
+          showToast('أدخل كلمة للبحث', 'fail');
+          return;
+        }
+        const text = codeEditor.value;
+        const from = lastSearchIndex >= 0 ? lastSearchIndex + query.length : 0;
+        let idx = text.indexOf(query, from);
+        if (idx === -1) idx = text.indexOf(query, 0);
+        if (idx === -1) {
+          showToast('لم يتم العثور على الكلمة', 'fail');
+          return;
+        }
+        lastSearchIndex = idx;
+        closeAllOverlays();
+        switchMainView('editor');
+        codeEditor.focus();
+        codeEditor.setSelectionRange(idx, idx + query.length);
+      });
+
+      replaceOneBtn.addEventListener('click', () => {
+        const query = searchInput.value;
+        if (!query) {
+          showToast('أدخل الكلمة المراد استبدالها', 'fail');
+          return;
+        }
+        const repl = replaceInput.value;
+        const text = codeEditor.value;
+        const from = codeEditor.selectionStart ?? 0;
+        let idx = text.indexOf(query, from);
+        if (idx === -1) idx = text.indexOf(query, 0);
+        if (idx === -1) {
+          showToast('لا توجد نتيجة للاستبدال', 'fail');
+          return;
+        }
+        codeEditor.value = text.slice(0, idx) + repl + text.slice(idx + query.length);
+        updateStatusAndMetrics();
+        updateMatchCount();
+        showToast('تم الاستبدال', 'ok');
+      });
+
+      replaceAllBtn.addEventListener('click', () => {
+        const query = searchInput.value;
+        if (!query) {
+          showToast('أدخل الكلمة المراد استبدالها', 'fail');
+          return;
+        }
+        const count = updateMatchCount();
+        if (!count) {
+          showToast('لا توجد نتائج', 'fail');
+          return;
+        }
+        codeEditor.value = codeEditor.value.split(query).join(replaceInput.value);
+        updateStatusAndMetrics();
+        updateMatchCount();
+        showToast(`تم استبدال ${count} نتيجة`, 'ok');
+      });
+
+      // GitHub (3 fields only: User, Token, Repository)
+      function loadGhData() {
+        try {
+          const cfg = JSON.parse(localStorage.getItem(STORAGE_GH_KEY) || '{}');
+          if (cfg.user) ghUserInput.value = cfg.user;
+          if (cfg.repo) ghRepoInput.value = cfg.repo;
+          if (cfg.token) ghTokenInput.value = cfg.token;
+
+          const repos = JSON.parse(localStorage.getItem(STORAGE_REPOS_KEY) || '[]');
+          if (Array.isArray(repos) && repos.length) {
+            populateRepoSelect(repos, cfg.repo || '');
+          }
+        } catch (_) {}
+      }
+
+      function saveGhConfig() {
+        try {
+          localStorage.setItem(STORAGE_GH_KEY, JSON.stringify({
+            user: ghUserInput.value.trim(),
+            repo: ghRepoInput.value.trim(),
+            token: ghTokenInput.value.trim()
+          }));
+        } catch (_) {}
+      }
+
+      function populateRepoSelect(repoNames, selectedName = '') {
+        ghRepoSelect.innerHTML = `<option value="">-- اختر مستودعاً (${repoNames.length}) --</option>`;
+        repoNames.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          if (name === selectedName) opt.selected = true;
+          ghRepoSelect.appendChild(opt);
+        });
+      }
+
+      ghRepoSelect.addEventListener('change', () => {
+        if (ghRepoSelect.value) {
+          ghRepoInput.value = ghRepoSelect.value;
+          saveGhConfig();
+        }
+      });
+
+      function setUploadProgress(pct, label, stateClass = '') {
+        uploadBarFill.style.width = `${pct}%`;
+        uploadBarFill.className = 'fill ' + stateClass;
+        uploadPercentLabel.textContent = `${pct}%`;
+        uploadStageLabel.textContent = label;
+      }
+
+      function setBuildProgress(pct, label, stateClass = 'build') {
+        buildBarFill.style.width = `${pct}%`;
+        buildBarFill.className = 'fill ' + stateClass;
+        buildPercentLabel.textContent = `${pct}%`;
+        buildStageLabel.textContent = label;
+      }
+
+      function showGhResult(msg, ok) {
+        ghResultBanner.textContent = msg;
+        ghResultBanner.className = 'result-banner show ' + (ok ? 'ok' : 'fail');
+      }
+
+      function explainGithubError(status, apiMsg) {
+        if (status === 401) return `سبب الفشل (401): التوكن غير صحيح أو منتهي الصلاحية.`;
+        if (status === 403) return `سبب الفشل (403): التوكن يفتقر للصلاحيات المطلوبة (مثل repo / contents) أو تم تجاوز حد الطلبات.`;
+        if (status === 404) return `سبب الفشل (404): المستودع أو المسار غير موجود أو لا يملك التوكن صلاحية الوصول إليه.`;
+        if (status === 409) return `سبب الفشل (409): تعارض في حالة المستودع. أعد المحاولة بعد قليل.`;
+        if (status === 422) return `سبب الفشل (422): بيانات غير مقبولة (${apiMsg || 'تحقق من اسم الملف والمستودع'}).`;
+        return `سبب الفشل (${status}): ${apiMsg || 'خطأ من GitHub API'}.`;
+      }
+
+      async function ghApi(url, token, method = 'GET', body = null) {
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: body ? JSON.stringify(body) : null
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      verifyAndLoadReposBtn.addEventListener('click', async () => {
+        if (isBusy) return;
+        const user = ghUserInput.value.trim();
+        const token = ghTokenInput.value.trim();
+        saveGhConfig();
+
+        if (!user || !token) {
+          const msg = 'سبب الفشل: أدخل اسم المستخدم والتوكن أولاً للتأكيد والحفظ.';
+          showGhResult(msg, false);
+          showToast(msg, 'fail');
+          return;
+        }
+        if (!navigator.onLine) {
+          const msg = 'سبب الفشل: لا يوجد اتصال بالإنترنت للتحقق من المعلومات وجلب المستودعات.';
+          showGhResult(msg, false);
+          showToast(msg, 'fail');
+          return;
+        }
+
+        isBusy = true;
+        verifyAndLoadReposBtn.disabled = true;
+        try {
+          const userCheck = await ghApi('https://api.github.com/user', token);
+          if (!userCheck.ok) {
+            const reason = explainGithubError(userCheck.status, userCheck.data && userCheck.data.message);
+            showGhResult(reason, false);
+            showToast('فشل التحقق من التوكن', 'fail');
+            return;
+          }
+
+          const loginName = (userCheck.data && userCheck.data.login) || '';
+          if (loginName && loginName.toLowerCase() !== user.toLowerCase()) {
+            const msg = `سبب الفشل: اسم المستخدم المدخل (${user}) لا يطابق صاحب التوكن (${loginName}).`;
+            showGhResult(msg, false);
+            showToast('اسم المستخدم غير مطابق للتوكن', 'fail');
+            return;
+          }
+
+          const reposRes = await ghApi('https://api.github.com/user/repos?per_page=100&sort=updated', token);
+          if (!reposRes.ok || !Array.isArray(reposRes.data)) {
+            const reason = explainGithubError(reposRes.status, reposRes.data && reposRes.data.message);
+            showGhResult(reason, false);
+            showToast('تعذر جلب المستودعات', 'fail');
+            return;
+          }
+
+          const names = reposRes.data.map(r => r.name).filter(Boolean);
+          try { localStorage.setItem(STORAGE_REPOS_KEY, JSON.stringify(names)); } catch (_) {}
+          populateRepoSelect(names, ghRepoInput.value.trim());
+          saveGhConfig();
+
+          const okMsg = `تم التحقق من المعلومات وحفظها بنجاح. تم جلب ${names.length} مستودع؛ اختر المستودع المطلوب من القائمة.`;
+          showGhResult(okMsg, true);
+          showToast('تم التحقق وجلب المستودعات', 'ok');
+        } catch (err) {
+          const msg = `سبب الفشل: تعذر الاتصال بـ GitHub (${err && err.message ? err.message : 'خطأ شبكة'}).`;
+          showGhResult(msg, false);
+          showToast('فشل الاتصال', 'fail');
+        } finally {
+          isBusy = false;
+          verifyAndLoadReposBtn.disabled = false;
+        }
+      });
+
+      pushGithubBtn.addEventListener('click', async () => {
+        if (isBusy) return;
+        saveGhConfig();
+
+        const user = ghUserInput.value.trim();
+        const repo = ghRepoInput.value.trim();
+        const token = ghTokenInput.value.trim();
+        const fileName = (fileNameInput.value.trim() || 'project.html').replace(/^\/+/, '');
+        const fileContent = codeEditor.value;
+
+        ghResultBanner.className = 'result-banner';
+        setUploadProgress(0, 'شريط التحميل والرفع: في الانتظار', '');
+        setBuildProgress(0, 'شريط البناء (Build): في الانتظار', 'build');
+
+        if (!user || !repo || !token) {
+          const msg = 'سبب الفشل: يجب إدخال اسم المستخدم والتوكن واسم المستودع.';
+          setUploadProgress(100, 'فشل التحقق', 'fail');
+          setBuildProgress(0, 'لم يبدأ البناء', 'fail');
+          showGhResult(msg, false);
+          showToast(msg, 'fail');
+          return;
+        }
+        if (!fileContent.trim()) {
+          const msg = 'سبب الفشل: الصفحة فارغة ولا يوجد كود لرفعه.';
+          setUploadProgress(100, 'محتوى فارغ', 'fail');
+          setBuildProgress(0, 'لم يبدأ البناء', 'fail');
+          showGhResult(msg, false);
+          showToast(msg, 'fail');
+          return;
+        }
+        if (!navigator.onLine) {
+          const msg = 'سبب الفشل: لا يوجد اتصال بالإنترنت.';
+          setUploadProgress(100, 'فشل الشبكة', 'fail');
+          setBuildProgress(0, 'لم يبدأ البناء', 'fail');
+          showGhResult(msg, false);
+          showToast(msg, 'fail');
+          return;
+        }
+
+        isBusy = true;
+        pushGithubBtn.disabled = true;
+        try {
+          setUploadProgress(25, 'جاري فحص المستودع...', '');
+          const repoCheck = await ghApi(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}`, token);
+          if (!repoCheck.ok) {
+            const reason = explainGithubError(repoCheck.status, repoCheck.data && repoCheck.data.message);
+            setUploadProgress(100, 'فشل الوصول للمستودع', 'fail');
+            setBuildProgress(0, 'توقف البناء', 'fail');
+            showGhResult(reason, false);
+            showToast('فشل الوصول للمستودع', 'fail');
+            return;
+          }
+
+          const targetBranch = (repoCheck.data && repoCheck.data.default_branch) || 'main';
+
+          setUploadProgress(60, 'جاري تجهيز الملف...', '');
+          const existing = await ghApi(
+            `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(fileName)}?ref=${encodeURIComponent(targetBranch)}`,
+            token
+          );
+
+          const body = {
+            message: `Update ${fileName} from CodePocket`,
+            content: toBase64Utf8(fileContent),
+            branch: targetBranch
+          };
+          if (existing.ok && existing.data && existing.data.sha) body.sha = existing.data.sha;
+
+          setUploadProgress(88, 'جاري رفع الملف إلى المستودع...', '');
+          const putRes = await ghApi(
+            `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(fileName)}`,
+            token,
+            'PUT',
+            body
+          );
+
+          if (!putRes.ok) {
+            const reason = explainGithubError(putRes.status, putRes.data && putRes.data.message);
+            setUploadProgress(100, 'فشل رفع الملف', 'fail');
+            setBuildProgress(0, 'لم يكتمل البناء', 'fail');
+            showGhResult(reason, false);
+            showToast('فشل رفع الملف', 'fail');
+            return;
+          }
+
+          setUploadProgress(100, 'تم الرفع إلى GitHub بنجاح', 'ok');
+          setBuildProgress(45, 'جاري فحص حالة البناء...', 'build');
+
+          const runsRes = await ghApi(
+            `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/actions/runs?per_page=1`,
+            token
+          );
+          const run = runsRes.ok && runsRes.data && Array.isArray(runsRes.data.workflow_runs) ? runsRes.data.workflow_runs[0] : null;
+
+          if (!run) {
+            setBuildProgress(100, 'تم الرفع (لا يوجد Workflow للبناء)', 'ok');
+            showGhResult(`تم رفع (${fileName}) بنجاح إلى (${user}/${repo}).`, true);
+            showToast('تم الرفع بنجاح', 'ok');
+            return;
+          }
+
+          if (run.status === 'queued' || run.status === 'in_progress') {
+            setBuildProgress(75, `البناء قيد التنفيذ (${run.status})...`, 'build');
+            showGhResult(`تم الرفع بنجاح، والبناء قيد التنفيذ (${run.status}). رابط المتابعة: ${run.html_url}`, true);
+            showToast('الرفع ناجح والبناء جارٍ', 'ok');
+          } else if (run.conclusion === 'success') {
+            setBuildProgress(100, 'نجح البناء (Success)', 'ok');
+            showGhResult(`تم الرفع واكتمل البناء بنجاح! الرابط: ${run.html_url}`, true);
+            showToast('نجح الرفع والبناء', 'ok');
+          } else {
+            setBuildProgress(100, `فشل البناء (${run.conclusion || run.status})`, 'fail');
+            showGhResult(`تم الرفع، لكن البناء فشل بسبب (${run.conclusion || run.status}). سجل الأخطاء: ${run.html_url}`, false);
+            showToast('فشل البناء في GitHub', 'fail');
+          }
+        } catch (err) {
+          const reason = `سبب الفشل: تعذر الاتصال بـ GitHub (${err && err.message ? err.message : 'خطأ في الشبكة'}).`;
+          setUploadProgress(100, 'فشل الاتصال', 'fail');
+          setBuildProgress(0, 'توقف البناء', 'fail');
+          showGhResult(reason, false);
+          showToast('فشل الاتصال بـ GitHub', 'fail');
+        } finally {
+          isBusy = false;
+          pushGithubBtn.disabled = false;
+        }
+      });
+
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark'; } catch (_) {}
+      applyTheme(savedTheme);
+      loadGhData();
+      resetToEmptyPage('project.html');
+    })();
+  </script>
+</body>
+</html>
