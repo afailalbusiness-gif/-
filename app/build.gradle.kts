@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.studio.a672026"
+    namespace = "com.lilmoaayana.pro"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.studio.a672026"
+        applicationId = "com.lilmoaayana.pro"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

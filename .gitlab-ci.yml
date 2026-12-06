@@ -14,9 +14,9 @@ android_apk_build:
     
     - mkdir -p dist
     - gradle assembleDebug --no-daemon
-    - cp app/build/outputs/apk/debug/app-debug.apk "dist/DevToolspro_v1.0.0.apk"
+    - cp app/build/outputs/apk/debug/app-debug.apk "dist/للمعاينة_v1.0.0.apk"
   artifacts:
-    name: "app_1796385672026-v1.0.0"
+    name: "app_1796579282463-v1.0.0"
     paths:
       - dist/*
     expire_in: 30 days
