@@ -38,22 +38,22 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/للمعاينة_v1.0.0.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/زَكــاتي_v1.0.0.apk"
 
       - name: Build Signed Release APK
         if: ${{ 'debug' == 'release' }}
         run: |
           gradle assembleRelease --no-daemon
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/للمعاينة_v1.0.0.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/زَكــاتي_v1.0.0.apk"
 
       - name: Build Play Store AAB + Signed APK
         if: ${{ 'debug' == 'aab' }}
         run: |
           gradle bundleRelease assembleRelease --no-daemon
           mkdir -p dist
-          cp app/build/outputs/bundle/release/app-release.aab "dist/للمعاينة_v1.0.0.aab"
-          cp app/build/outputs/apk/release/app-release.apk "dist/للمعاينة_v1.0.0.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/زَكــاتي_v1.0.0.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/زَكــاتي_v1.0.0.apk"
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -65,8 +65,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0-1-282463
-          name: "للمعاينة v1.0.0"
+          name: "زَكــاتي v1.0.0"
           body: |
             Built automatically with APK Studio Pro v27.
-            <!--APKSTUDIO_META:{"appId":"app_1796579282463","appName":"للمعاينة","packageId":"com.lilmoaayana.pro","versionName":"1.0.0","versionCode":1,"apkFileName":"للمعاينة_v1.0.0.apk","aabFileName":"للمعاينة_v1.0.0.aab","buildFormat":"debug","themeColor":"#0f2658","iconSymbol":"check","gradStyle":"diagonal","orientation":"portrait","sourceLang":"html","templateKey":"quran","enableSplash":true,"splashShowLogo":true,"splashBgColor":"#070b14","splashDuration":"1.5s","splashAnimation":"fade","splashTagline":"","splashShowSpinner":false,"enablePullToRefresh":false,"enableOfflinePage":true,"enableWebPerms":true,"enableExternalLinks":true,"enableStatusBarColor":true,"enableFlagSecure":false,"fullScreen":false,"allowInternet":true,"enableActivationLock":false,"activationPin":"PRO-2026","activationTitle":"Activate Licensed App","activationMessage":"Enter activation key provided by the developer to unlock.","enableSupportBtn":false,"supportLabel":"Support","supportUrl":"https://wa.me/1234567890","enableCheckoutBtn":false,"checkoutLabel":"Upgrade / Buy","checkoutUrl":"https://gumroad.com/","enableQrScanner":false,"enableOtaConfig":false,"otaConfigUrl":"","enableMediaEngine":false,"enableBgService":false,"enableTflite":false}-->
+            <!--APKSTUDIO_META:{"appId":"app_1796579282463","appName":"زَكــاتي","packageId":"com.zakati.mizan","versionName":"1.0.0","versionCode":1,"apkFileName":"زَكــاتي_v1.0.0.apk","aabFileName":"زَكــاتي_v1.0.0.aab","buildFormat":"debug","themeColor":"#0f2658","iconSymbol":"check","gradStyle":"diagonal","orientation":"portrait","sourceLang":"zip","templateKey":"quran","enableSplash":true,"splashShowLogo":true,"splashBgColor":"#070b14","splashDuration":"1.5s","splashAnimation":"fade","splashTagline":"","splashShowSpinner":false,"enablePullToRefresh":false,"enableOfflinePage":false,"enableWebPerms":true,"enableExternalLinks":true,"enableStatusBarColor":true,"enableFlagSecure":false,"fullScreen":false,"allowInternet":true,"enableActivationLock":false,"activationPin":"PRO-2026","activationTitle":"Activate Licensed App","activationMessage":"Enter activation key provided by the developer to unlock.","enableSupportBtn":false,"supportLabel":"Support","supportUrl":"https://wa.me/1234567890","enableCheckoutBtn":false,"checkoutLabel":"Upgrade / Buy","checkoutUrl":"https://gumroad.com/","enableQrScanner":false,"enableOtaConfig":false,"otaConfigUrl":"","enableMediaEngine":false,"enableBgService":false,"enableTflite":false}-->
           files: dist/*

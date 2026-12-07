@@ -1,0 +1,6 @@
+{
+  "summary": "Comprehensive implementation plan for upgrading Mizan Zakat (ميزان الزكاة) with 60-second live metal/FX price streaming (GoldPrice + ExchangeRate-API + Fawaz Ahmed backup with cache busting) and green live indicator, metallic silver/gold Nisab choice modal flow with neutral startup and auto-reset on wealth edit, mobile daily 8:00 AM gold/silver price alert toggle with instant test trigger, and full preservation of 4-language support (AR/EN/FR/ES) and all existing Sharia calculation, Hawl, Fitr, and backup features.",
+  "updatedAt": "2026-12-07T13:18:39.471249627Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

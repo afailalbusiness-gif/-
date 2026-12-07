@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.lilmoaayana.pro"
+    namespace = "com.zakati.mizan"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.lilmoaayana.pro"
+        applicationId = "com.zakati.mizan"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
